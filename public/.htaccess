@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# If the requested file exists, serve it directly
+RewriteCond %{REQUEST_FILENAME} !-f
+
+# If the requested directory exists, serve it directly
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redirect everything else to index.php
+RewriteRule ^ index.php [QSA,L]
