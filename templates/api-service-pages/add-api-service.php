@@ -1,5 +1,24 @@
 <?php require_once(__DIR__ . '/../../src/Controllers/ApiServiceController.php'); ?>
 
+<?php
+$errors = $_SESSION['errors'] ?? [];
+$old = $_SESSION['old'] ?? [];
+
+unset($_SESSION['errors'], $_SESSION['old']);
+
+$generalError = $errors['general'] ?? null;
+unset($errors['general']);
+
+$oldName = htmlspecialchars((string)($old['name'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldUrl = htmlspecialchars((string)($old['url'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldDescription = htmlspecialchars((string)($old['description'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldMethod = strtoupper(trim((string)($old['http_method'] ?? '')));
+$oldExpectedCode = htmlspecialchars((string)($old['expected_http_code'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldCheckInterval = htmlspecialchars((string)($old['check_interval_seconds'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldTimeout = htmlspecialchars((string)($old['timeout_seconds'] ?? ''), ENT_QUOTES, 'UTF-8');
+$oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ?? ''), ENT_QUOTES, 'UTF-8');
+?>
+
 <?php require_once(__DIR__ . '/../includes/header.php'); ?>
 
 <style>
@@ -57,6 +76,42 @@
     .form-select:focus {
         border-color: #0d6efd;
         box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+    }
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: #dc3545;
+        background-image: none;
+    }
+    .form-control.is-invalid:focus,
+    .form-select.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.12);
+    }
+    .field-error {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.45rem;
+        padding: 0.45rem 0.7rem;
+        border-radius: 8px;
+        background-color: rgba(220, 53, 69, 0.08);
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        color: #b02a37;
+        font-size: 0.8rem;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+    .alert-modern-danger {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        background-color: rgba(220, 53, 69, 0.08);
+        border: 1px solid rgba(220, 53, 69, 0.22);
+        color: #9b1c2c;
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
     }
     .field-hint {
         font-size: 0.78rem;
@@ -120,9 +175,16 @@
     <!-- Main Form Card -->
     <div class="service-form-card">
         <form action="/process/api-service/add" method="POST">
+            <?= CSRF::csrfField() ?>
 
-        <?= CSRF::csrfField() ?>
             <div class="service-form-body">
+
+                <?php if ($generalError): ?>
+                    <div class="alert-modern-danger" role="alert">
+                        <i class="bi bi-exclamation-circle-fill mt-0.5"></i>
+                        <div><?= htmlspecialchars((string)$generalError, ENT_QUOTES, 'UTF-8') ?></div>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Section 1: Service Identity -->
                 <div class="section-heading">Service Details</div>
@@ -131,12 +193,19 @@
                         <label for="service-name" class="form-label">Service Name <span class="text-danger">*</span></label>
                         <input
                             type="text"
-                            class="form-control"
+                            class="form-control <?= isset($errors['name']) ? 'is-invalid' : '' ?>"
                             id="service-name"
                             name="name"
+                            value="<?= $oldName ?>"
                             placeholder="e.g., Payment Gateway API"
                             required
                         >
+                        <?php if (isset($errors['name'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['name'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">A clear display name shown on the dashboard.</div>
                     </div>
 
@@ -144,24 +213,37 @@
                         <label for="service-url" class="form-label">Endpoint URL <span class="text-danger">*</span></label>
                         <input
                             type="text"
-                            class="form-control"
+                            class="form-control <?= isset($errors['url']) ? 'is-invalid' : '' ?>"
                             id="service-url"
                             name="url"
+                            value="<?= $oldUrl ?>"
                             placeholder="https://api.example.com/health"
                             required
                         >
+                        <?php if (isset($errors['url'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['url'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Full HTTP or HTTPS URL probed by the monitor.</div>
                     </div>
 
                     <div class="col-12">
                         <label for="service-description" class="form-label">Description</label>
                         <textarea
-                            class="form-control"
+                            class="form-control <?= isset($errors['description']) ? 'is-invalid' : '' ?>"
                             id="service-description"
                             name="description"
                             rows="2"
                             placeholder="Optional notes about this service, environment, or owner..."
-                        ></textarea>
+                        ><?= $oldDescription ?></textarea>
+                        <?php if (isset($errors['description'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['description'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -170,11 +252,17 @@
                 <div class="row g-4">
                     <div class="col-12 col-sm-6 col-lg-4">
                         <label for="http-method" class="form-label">HTTP Method <span class="text-danger">*</span></label>
-                        <select class="form-select" id="http-method" name="http_method" required>
-                            <option value="" selected disabled>Select method</option>
-                            <option value="GET">GET</option>
-                            <option value="HEAD">HEAD</option>
+                        <select class="form-select <?= isset($errors['http_method']) ? 'is-invalid' : '' ?>" id="http-method" name="http_method" required>
+                            <option value="" <?= $oldMethod === '' ? 'selected' : '' ?> disabled>Select method</option>
+                            <option value="GET" <?= $oldMethod === 'GET' ? 'selected' : '' ?>>GET</option>
+                            <option value="HEAD" <?= $oldMethod === 'HEAD' ? 'selected' : '' ?>>HEAD</option>
                         </select>
+                        <?php if (isset($errors['http_method'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['http_method'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Request verb used during health checks.</div>
                     </div>
 
@@ -184,12 +272,19 @@
                             type="number"
                             min="100"
                             max="999"
-                            class="form-control"
+                            class="form-control <?= isset($errors['expected_http_code']) ? 'is-invalid' : '' ?>"
                             id="expected-http-code"
                             name="expected_http_code"
+                            value="<?= $oldExpectedCode ?>"
                             placeholder="200"
                             required
                         >
+                        <?php if (isset($errors['expected_http_code'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['expected_http_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Status code treated as healthy (100–999).</div>
                     </div>
 
@@ -198,12 +293,19 @@
                         <input
                             type="number"
                             min="30"
-                            class="form-control"
+                            class="form-control <?= isset($errors['check_interval_seconds']) ? 'is-invalid' : '' ?>"
                             id="check-interval"
                             name="check_interval_seconds"
+                            value="<?= $oldCheckInterval ?>"
                             placeholder="60"
                             required
                         >
+                        <?php if (isset($errors['check_interval_seconds'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['check_interval_seconds'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Minimum 30 seconds between checks.</div>
                     </div>
 
@@ -212,12 +314,19 @@
                         <input
                             type="number"
                             min="120"
-                            class="form-control"
+                            class="form-control <?= isset($errors['timeout_seconds']) ? 'is-invalid' : '' ?>"
                             id="timeout-seconds"
                             name="timeout_seconds"
+                            value="<?= $oldTimeout ?>"
                             placeholder="120"
                             required
                         >
+                        <?php if (isset($errors['timeout_seconds'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['timeout_seconds'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Max wait time before marking request timed out (min 120s).</div>
                     </div>
 
@@ -226,12 +335,19 @@
                         <input
                             type="number"
                             min="60"
-                            class="form-control"
+                            class="form-control <?= isset($errors['warning_threshold_ms']) ? 'is-invalid' : '' ?>"
                             id="warning-threshold"
                             name="warning_threshold_ms"
+                            value="<?= $oldWarningThreshold ?>"
                             placeholder="500"
                             required
                         >
+                        <?php if (isset($errors['warning_threshold_ms'])): ?>
+                            <div class="field-error" role="alert">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                <span><?= htmlspecialchars((string)$errors['warning_threshold_ms'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="field-hint">Response time above this marks status as Slow (min 60ms).</div>
                     </div>
                 </div>

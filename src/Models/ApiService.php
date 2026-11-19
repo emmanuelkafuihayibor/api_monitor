@@ -1,6 +1,8 @@
 <?php
 
 require_once(__DIR__ . '/../Services/DatabaseService.php');
+require_once(__DIR__ . '/../Controllers/HostController.php');
+require_once(__DIR__ . '/../Checkers/HostVsUrlChecker.php');
 
 class ApiService extends DatabaseService
 {
@@ -81,6 +83,7 @@ class ApiService extends DatabaseService
 
     public function validate()
     {
+        $host_controller = new HostController();
 
         if (isset($_SESSION['errors'])) {
             unset($_SESSION['errors']);
@@ -116,6 +119,15 @@ class ApiService extends DatabaseService
 
         if ($this->check_interval_seconds === '') {
             $_SESSION['errors']['check_interval_seconds'] = 'Check interval seconds is required.';
+        }
+
+
+
+
+        $matchedRule = matchUrlAgainstHostRules($this->url, $host_controller->getAllHosts());
+
+        if (empty($matchedRule)) {
+            $_SESSION['errors']['url'] = 'the url you entered doesnot match any configured hosts';
         }
     }
 
