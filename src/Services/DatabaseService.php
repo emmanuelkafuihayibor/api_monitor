@@ -1,6 +1,7 @@
 <?php
  require_once(__DIR__.'/../../config/SecretsParser.php');
  require_once(__DIR__.'/../Services/Session.php');
+ require_once(__DIR__.'/../Core/Helpers.php');
 
 
 class DatabaseService extends SecretsParser{

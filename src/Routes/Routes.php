@@ -1,4 +1,5 @@
 <?php 
+require_once(__DIR__.'/../Middlewares/AuthMiddleware.php');
 
 require_once(__DIR__.'/../Core/Router.php');
 $router = new Router();

@@ -9,10 +9,53 @@ $router->get('/view-public-status', function () {
 
 // Login
 $router->get('/login', function () {
+    AuthMiddleware::AlreadyLoggedIn();
     require('../templates/auth-pages/login-page.php');
 });
 
+
+// Logout
+$router->get('/logout', function () {
+    AuthMiddleware::logout();
+});
+
+
 // Dashboard
 $router->get('/', function () {
+    AuthMiddleware::checkLogin();
     require('../templates/dashboard-pages/index.php');
+});
+
+
+$router->get('/api-service/manage', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/api-service-pages/index.php');
+});
+
+$router->get('/hosts/manage', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/host-pages/index.php');
+});
+
+
+$router->get('/api-service/add', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/api-service-pages/add-api-service.php');
+});
+
+$router->get('/api-service/add', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/api-service-pages/add-api-service.php');
+});
+
+$router->get('/hosts/add', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/host-pages/add-host.php');
+});
+
+
+
+$router->get('/host/edit/{host_id}', function ($host_id) {
+    AuthMiddleware::checkLogin();
+    require('../templates/host-pages/edit-host.php');
 });
