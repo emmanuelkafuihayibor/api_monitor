@@ -2,14 +2,222 @@
 
 require_once(__DIR__ . '/../Services/DatabaseService.php');
 
-class ApiService extends DatabaseService{
+class ApiService extends DatabaseService
+{
+    private $name;
+    private $description;
+    private $url;
+    private $http_method;
+    private $expected_http_code;
+    private $timeout_seconds;
+    private $warning_threshold_ms;
+    private $check_interval_seconds;
+    private $enabled;
+    private $updated_at;
+    private $api_id;
 
-#[Override]
-	public function __construct()
+    public function __construct()
     {
         $this->table = "api_services";
     }
 
 
+    public function setName($name)
+    {
+        $this->name = $name;
+    }
 
+    public function setDescription($description)
+    {
+        $this->description = $description;
+    }
+
+    public function setURL($url)
+    {
+        $this->url = $url;
+    }
+
+    public function setHttpMethod($http_method)
+    {
+        $this->http_method = $http_method;
+    }
+
+    public function setExpectedHttpCode($expected_http_code)
+    {
+        $this->expected_http_code = $expected_http_code;
+    }
+
+    public function setTimeOutSeconds($timeout_seconds)
+    {
+        $this->timeout_seconds = $timeout_seconds;
+    }
+
+    public function setWarningThresholdMs($warning_threshold_ms)
+    {
+        $this->warning_threshold_ms = $warning_threshold_ms;
+    }
+
+    public function setCheckIntervalSeconds($check_interval_seconds)
+    {
+        $this->check_interval_seconds = $check_interval_seconds;
+    }
+
+    public function setEnabled($enabled)
+    {
+        $this->enabled = $enabled;
+    }
+
+
+    public function setUpdatedAt($updated_at)
+    {
+        $this->updated_at = $updated_at;
+    }
+
+    public function setApiID($api_id)
+    {
+        $this->api_id = $api_id;
+    }
+
+
+    public function validate()
+    {
+
+        if (isset($_SESSION['errors'])) {
+            unset($_SESSION['errors']);
+        }
+
+        if ($this->name === '') {
+            $_SESSION['errors']['name'] = 'Name is required.';
+        }
+
+        if ($this->description === '') {
+            $_SESSION['errors']['description'] = 'Description is required.';
+        }
+
+        if ($this->url === '') {
+            $_SESSION['errors']['url'] = 'Url is required.';
+        }
+
+        if ($this->http_method === '') {
+            $_SESSION['errors']['http_method'] = 'Http method is required.';
+        }
+
+        if ($this->expected_http_code === '') {
+            $_SESSION['errors']['expected_http_code'] = 'Expected http code is required.';
+        }
+
+        if ($this->timeout_seconds === '') {
+            $_SESSION['errors']['timeout_seconds'] = 'Timeout in seconds is required.';
+        }
+
+        if ($this->warning_threshold_ms === '') {
+            $_SESSION['errors']['warning_threshold_ms'] = 'Warning threshold ms is required.';
+        }
+
+        if ($this->check_interval_seconds === '') {
+            $_SESSION['errors']['check_interval_seconds'] = 'Check interval seconds is required.';
+        }
+    }
+
+
+
+
+    public function save()
+    {
+        $this->validate();
+
+
+        if (isset($_SESSION['errors']) && !empty($_SESSION['errors'])) {
+            return false;
+        }
+
+
+
+        $data = [
+            'name' => $this->name,
+            'description' => $this->description,
+            'url' => $this->url,
+            'http_method' => $this->http_method,
+            'expected_http_code' => $this->expected_http_code,
+            'timeout_seconds' => $this->timeout_seconds,
+            'warning_threshold_ms' => $this->warning_threshold_ms,
+            'check_interval_seconds' => $this->check_interval_seconds
+        ];
+
+        $sql = "INSERT INTO {$this->table} (name, description, url, http_method, expected_http_code, timeout_seconds, warning_threshold_ms, check_interval_seconds) VALUES (:name, :description, :url, :http_method, :expected_http_code, :timeout_seconds, :warning_threshold_ms, :check_interval_seconds)";
+        if ($this->query_engine($sql, $data)) {
+            if (isset($_SESSION['errors'])) {
+                unset($_SESSION['errors']);
+            }
+            return true;
+        } else {
+
+            return false;
+        }
+    }
+
+
+
+
+
+
+    public function update()
+    {
+        $this->validate();
+
+
+        if (isset($_SESSION['errors']) && !empty($_SESSION['errors'])) {
+            return false;
+        }
+
+
+
+        $data = [
+            'name' => $this->name,
+            'description' => $this->description,
+            'url' => $this->url,
+            'http_method' => $this->http_method,
+            'expected_http_code' => $this->expected_http_code,
+            'timeout_seconds' => $this->timeout_seconds,
+            'warning_threshold_ms' => $this->warning_threshold_ms,
+            'check_interval_seconds' => $this->check_interval_seconds,
+            'id' => $this->api_id
+        ];
+
+        $sql = "UPDATE {$this->table} SET name = :name , description = :description, url = :url, http_method = :http_method, expected_http_code = :expected_http_code, timeout_seconds = :timeout_seconds, warning_threshold_ms = :warning_threshold_ms, check_interval_seconds = :check_interval_seconds WHERE id = :id";
+        if ($this->query_engine($sql, $data)) {
+            if (isset($_SESSION['errors'])) {
+                unset($_SESSION['errors']);
+            }
+            return true;
+        } else {
+
+            return false;
+        }
+    }
+
+
+
+    public function update_api_status($api_id, $status)
+    {
+        $status = $status == 1 ? '0' : '1';
+        $sql = "UPDATE $this->table SET enabled = :status WHERE id= :id";
+
+        if ($this->query_engine($sql, ['status' => $status, 'id' => $api_id])) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+    public function delete($api_id)
+    {
+        $sql = "DELETE FROM $this->table WHERE id= :id";
+        if ($this->query_engine($sql, ['id' => $api_id])) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }

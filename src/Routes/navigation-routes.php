@@ -59,3 +59,8 @@ $router->get('/host/edit/{host_id}', function ($host_id) {
     AuthMiddleware::checkLogin();
     require('../templates/host-pages/edit-host.php');
 });
+
+$router->get('/api-service/edit/{api_id}', function ($api_id) {
+    AuthMiddleware::checkLogin();
+    require('../templates/api-service-pages/edit-api-service.php');
+});

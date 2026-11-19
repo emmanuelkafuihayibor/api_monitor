@@ -119,7 +119,9 @@
 
     <!-- Main Form Card -->
     <div class="service-form-card">
-        <form action="/api-service/process/add" method="POST">
+        <form action="/process/api-service/add" method="POST">
+
+        <?= CSRF::csrfField() ?>
             <div class="service-form-body">
 
                 <!-- Section 1: Service Identity -->
@@ -141,7 +143,7 @@
                     <div class="col-12 col-md-6">
                         <label for="service-url" class="form-label">Endpoint URL <span class="text-danger">*</span></label>
                         <input
-                            type="url"
+                            type="text"
                             class="form-control"
                             id="service-url"
                             name="url"

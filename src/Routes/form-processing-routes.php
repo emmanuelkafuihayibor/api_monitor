@@ -58,3 +58,52 @@ $router->post('/process/host/delete', function () {
 
     $controller->deleteHost();
 });
+
+
+
+$router->post('/process/api-service/add', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ApiServiceController.php';
+
+    $controller = new ApiServiceController();
+
+    $controller->addApiService();
+});
+
+
+
+$router->post('/process/api-service/edit', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ApiServiceController.php';
+
+    $controller = new ApiServiceController();
+
+    $controller->updateApiService();
+});
+
+$router->post('/process/api-service/enable-or-disable', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ApiServiceController.php';
+
+    $controller = new ApiServiceController();
+
+    $controller->enableOrDisable();
+});
+
+
+$router->post('/process/api-service/delete', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ApiServiceController.php';
+
+    $controller = new ApiServiceController();
+
+    $controller->deleteApiService();
+});
