@@ -156,7 +156,7 @@ if (!isset($found_api[0])) {
                 <!-- Section 1: Service Identity -->
                 <div class="section-heading">Service Details</div>
                 <div class="row g-4 mb-4">
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-12">
                         <label for="service-name" class="form-label">Service Name <span class="text-danger">*</span></label>
                         <input
                             type="text"
@@ -169,16 +169,18 @@ if (!isset($found_api[0])) {
                         <div class="field-hint">A clear display name shown on the dashboard.</div>
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-12">
                         <label for="service-url" class="form-label">Endpoint URL <span class="text-danger">*</span></label>
                         <input
+                            style="height:74px;"
                             type="text"
                             class="form-control"
                             id="service-url"
                             name="url"
                             value="<?= $found_api['url'] ?>"
                             placeholder="https://api.example.com/health"
-                            required>
+                            required 
+                            />
                         <div class="field-hint">Full HTTP or HTTPS URL probed by the monitor.</div>
                     </div>
 
@@ -266,6 +268,24 @@ if (!isset($found_api[0])) {
                             required>
                         <div class="field-hint">Response time above this marks status as Slow (min 60ms).</div>
                     </div>
+
+
+                      <!-- optional field checker -->
+                    <div class="col-12 col-sm-6 col-lg-12">
+                        <label for="value_exists" class="form-label">Value Checker (Optional. separate multiple entries with comma)</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="value_exists"
+                            name="value_exists"
+                            value="<?= $found_api['value_exists'] ?>"
+                            placeholder="current.temperature, current.interval, timezone"
+                            >
+
+                        <div class="field-hint">Check for value in returned response.</div>
+                    </div>
+                    <!-- optional field checker ends here -->
+
                 </div>
 
             </div>

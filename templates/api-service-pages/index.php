@@ -236,10 +236,10 @@ $api_services = $api_service_controller->find_all();
                             'HEAD' => 'method-head',
                             default => 'method-get',
                         };
-                        $expected_code = (int)($a_service['expected_code'] ?? 200);
-                        $check_interval = (int)($a_service['check_interval'] ?? 60);
-                        $timeout = (int)($a_service['timeout'] ?? 30);
-                        $warning_threshold = (int)($a_service['warning_threshold'] ?? 500);
+                        $expected_code = (int)($a_service['expected_http_code']);
+                        $check_interval = (int)($a_service['check_interval_seconds']);
+                        $timeout = (int)($a_service['timeout_seconds']);
+                        $warning_threshold = (int)($a_service['warning_threshold_ms']);
                         $created_at = htmlspecialchars($a_service['created_at'] ?? '', ENT_QUOTES, 'UTF-8');
                         $updated_at = htmlspecialchars($a_service['updated_at'] ?? '', ENT_QUOTES, 'UTF-8');
                     ?>

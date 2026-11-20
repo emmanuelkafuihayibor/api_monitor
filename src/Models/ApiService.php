@@ -18,6 +18,8 @@ class ApiService extends DatabaseService
     private $updated_at;
     private $api_id;
 
+    private $value_exists;
+
     public function __construct()
     {
         $this->table = "api_services";
@@ -78,6 +80,10 @@ class ApiService extends DatabaseService
     public function setApiID($api_id)
     {
         $this->api_id = $api_id;
+    }
+
+    public function setValueExists($value_exists){
+        $this->value_exists = $value_exists;
     }
 
 
@@ -153,10 +159,11 @@ class ApiService extends DatabaseService
             'expected_http_code' => $this->expected_http_code,
             'timeout_seconds' => $this->timeout_seconds,
             'warning_threshold_ms' => $this->warning_threshold_ms,
-            'check_interval_seconds' => $this->check_interval_seconds
+            'check_interval_seconds' => $this->check_interval_seconds,
+            'value_exists' => $this->value_exists
         ];
 
-        $sql = "INSERT INTO {$this->table} (name, description, url, http_method, expected_http_code, timeout_seconds, warning_threshold_ms, check_interval_seconds) VALUES (:name, :description, :url, :http_method, :expected_http_code, :timeout_seconds, :warning_threshold_ms, :check_interval_seconds)";
+        $sql = "INSERT INTO {$this->table} (name, description, url, http_method, expected_http_code, timeout_seconds, warning_threshold_ms, check_interval_seconds, value_exists) VALUES (:name, :description, :url, :http_method, :expected_http_code, :timeout_seconds, :warning_threshold_ms, :check_interval_seconds, :value_exists)";
         if ($this->query_engine($sql, $data)) {
             if (isset($_SESSION['errors'])) {
                 unset($_SESSION['errors']);
@@ -193,10 +200,11 @@ class ApiService extends DatabaseService
             'timeout_seconds' => $this->timeout_seconds,
             'warning_threshold_ms' => $this->warning_threshold_ms,
             'check_interval_seconds' => $this->check_interval_seconds,
-            'id' => $this->api_id
+            'id' => $this->api_id,
+            'value_exists' => $this->value_exists
         ];
 
-        $sql = "UPDATE {$this->table} SET name = :name , description = :description, url = :url, http_method = :http_method, expected_http_code = :expected_http_code, timeout_seconds = :timeout_seconds, warning_threshold_ms = :warning_threshold_ms, check_interval_seconds = :check_interval_seconds WHERE id = :id";
+        $sql = "UPDATE {$this->table} SET name = :name , description = :description, url = :url, http_method = :http_method, expected_http_code = :expected_http_code, timeout_seconds = :timeout_seconds, warning_threshold_ms = :warning_threshold_ms, check_interval_seconds = :check_interval_seconds, value_exists =:value_exists WHERE id = :id";
         if ($this->query_engine($sql, $data)) {
             if (isset($_SESSION['errors'])) {
                 unset($_SESSION['errors']);

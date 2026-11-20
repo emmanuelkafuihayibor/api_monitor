@@ -1,0 +1,244 @@
+<?php
+require_once(__DIR__.'/../Controllers/ApiServiceController.php');
+
+class MonitoringEngine
+{
+    public static function getEnabledApiService()
+    {
+        $api_service_controller = new ApiServiceController();
+        return $api_service_controller->find_particular_column("enabled", 1);
+    }
+
+    public static function curl_request_runner()
+    {
+        $all_services = self::getEnabledApiService();
+
+        $outs = [];
+
+        foreach ($all_services as $a_service) {
+           $outs[] = self::runApiServiceCheck($a_service);
+        }
+
+        return $outs;
+    }
+
+    /**
+     * Normalizes and validates a service URL before passing it to cURL.
+     */
+    private static function normalizeUrl(string $rawUrl): ?string
+    {
+        // Strip outer whitespace, control characters, and accidental surrounding quotes
+        $url = trim($rawUrl, " \t\n\r\0\x0B\"'");
+
+        if ($url === '') {
+            return null;
+        }
+
+        // Encode spaces if present
+        $url = str_replace(' ', '%20', $url);
+
+        if (!filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        return $url;
+    }
+
+    /**
+     * Executes a health check against a configured API service using PHP cURL.
+     */
+    public static function runApiServiceCheck(array $service, ?array $hostRules = null): array
+    {
+        $rawUrl = (string) ($service['url'] ?? '');
+        $method = strtoupper(trim((string) ($service['http_method'] ?? 'GET')));
+
+        // Support either naming convention from your form / DB rows
+        $expectedCode = (int) ($service['expected_http_code'] ?? $service['expected_code'] ?? 200);
+        $timeoutSeconds = max(1, (int) ($service['timeout_seconds'] ?? $service['timeout'] ?? 30));
+        $warningThresholdMs = max(1, (int) ($service['warning_threshold_ms'] ?? $service['warning_threshold'] ?? 500));
+
+        $startTime = microtime(true);
+
+        $url = self::normalizeUrl($rawUrl);
+        if ($url === null) {
+            return [
+                'status'           => 'FAILED',
+                'http_code'        => 0,
+                'response_time_ms' => 0.0,
+                'message'          => "Malformed or invalid service URL: \"{$rawUrl}\"",
+            ];
+        }
+
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
+            return [
+                'status'           => 'FAILED',
+                'http_code'        => 0,
+                'response_time_ms' => 0.0,
+                'message'          => 'Unsupported HTTP method: ' . $method,
+            ];
+        }
+
+        // Optional host allowlist check if rules are supplied
+        if ($hostRules !== null && function_exists('urlAllowedByHostRules')) {
+            if (!urlAllowedByHostRules($url, $hostRules)) {
+                return [
+                    'status'           => 'FAILED',
+                    'http_code'        => 0,
+                    'response_time_ms' => 0.0,
+                    'message'          => 'URL blocked by host allowlist rules.',
+                ];
+            }
+        }
+
+        $ch = curl_init();
+        if ($ch === false) {
+            return [
+                'status'           => 'FAILED',
+                'http_code'        => 0,
+                'response_time_ms' => 0.0,
+                'message'          => 'Failed to initialize cURL.',
+            ];
+        }
+
+        $options = [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS      => 5,
+            CURLOPT_CONNECTTIMEOUT => min(10, $timeoutSeconds),
+            CURLOPT_TIMEOUT        => $timeoutSeconds,
+            CURLOPT_USERAGENT      => 'API-Monitor/1.0',
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+        ];
+
+        if ($method === 'HEAD') {
+            $options[CURLOPT_NOBODY] = true;
+            $options[CURLOPT_CUSTOMREQUEST] = 'HEAD';
+        } else {
+            $options[CURLOPT_HTTPGET] = true;
+        }
+
+        curl_setopt_array($ch, $options);
+
+        $responseBody = curl_exec($ch);
+        $curlErrno = curl_errno($ch);
+        $curlError = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $totalTimeUs = curl_getinfo($ch, CURLINFO_TOTAL_TIME_T);
+        $found_check_value_exists = "";
+
+        curl_close($ch);
+
+
+        // check if a particular field exist in response starts here
+
+        if(isset($service['value_exists']) AND $service['value_exists'] != ""){
+           $found_check_value_exists = Self::check_major_value_exists_in_response($responseBody, $service['value_exists']);
+        }else{
+            $found_check_value_exists = "No value checks available for this api service";
+        }
+
+        // check if a particular field exist in response ends here
+
+        $responseTimeMs = $totalTimeUs > 0
+            ? round(((float) $totalTimeUs) / 1000.0, 2)
+            : round((microtime(true) - $startTime) * 1000.0, 2);
+
+        if ($curlErrno !== 0) {
+            return [
+                'status'           => 'FAILED',
+                'http_code'        => $httpCode,
+                'response_time_ms' => $responseTimeMs,
+                'message'          => "cURL error ({$curlErrno}): {$curlError} [URL: {$url}]",
+                'response_body' => $responseBody,
+                'value_exists' => $found_check_value_exists
+            ];
+        }
+
+        if ($httpCode !== $expectedCode) {
+            return [
+                'status'           => 'FAILED',
+                'http_code'        => $httpCode,
+                'response_time_ms' => $responseTimeMs,
+                'message'          => "Expected HTTP {$expectedCode}, got {$httpCode}.",
+                'response_body' => $responseBody,
+                'value_exists' => $found_check_value_exists
+            ];
+        }
+
+        if ($responseTimeMs > $warningThresholdMs) {
+            return [
+                'status'           => 'SLOW',
+                'http_code'        => $httpCode,
+                'response_time_ms' => $responseTimeMs,
+                'message'          => "Returned {$httpCode} in {$responseTimeMs} ms (threshold: {$warningThresholdMs} ms).",
+                'response_body' => $responseBody,
+                'value_exists' => $found_check_value_exists
+            ];
+        }
+
+        return [
+            'status'           => 'ONLINE',
+            'http_code'        => $httpCode,
+            'response_time_ms' => $responseTimeMs,
+            'message'          => "Success returned {$httpCode} in {$responseTimeMs} ms.",
+            'response_body' => $responseBody,
+            'value_exists' => $found_check_value_exists
+        ];
+    }
+
+
+
+
+
+       public static function check_major_value_exists_in_response($responseBody, $value_exists){
+
+
+        $major_value_rules = explode(",", $value_exists);
+        $all_results_of_value_check = [];
+        
+        foreach($major_value_rules as $a_major_rule){
+             $raw = json_decode($responseBody, 1); 
+             $all_results_of_value_check[$a_major_rule] = Self::check_value_exists_in_response($raw, $a_major_rule); 
+        }
+
+      
+
+        return $all_results_of_value_check;
+        
+
+       }
+
+    public static function check_value_exists_in_response($draw, $value_exists){
+
+
+          $extract_value_rules = explode(".", $value_exists);   
+
+          foreach($extract_value_rules as $a_value_rule){
+            
+              if(isset($draw[trim($a_value_rule)])){
+                  $draw = $draw[trim($a_value_rule)];      
+              }
+
+          }
+
+
+
+          if($draw != null){
+            return $draw;
+          }else{
+            return false;
+          }
+
+          
+          
+    }
+}

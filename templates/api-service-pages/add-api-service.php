@@ -17,6 +17,9 @@ $oldExpectedCode = htmlspecialchars((string)($old['expected_http_code'] ?? ''), 
 $oldCheckInterval = htmlspecialchars((string)($old['check_interval_seconds'] ?? ''), ENT_QUOTES, 'UTF-8');
 $oldTimeout = htmlspecialchars((string)($old['timeout_seconds'] ?? ''), ENT_QUOTES, 'UTF-8');
 $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ?? ''), ENT_QUOTES, 'UTF-8');
+
+$value_exists = htmlspecialchars((string)($old['value_exists'] ?? ''), ENT_QUOTES, 'UTF-8');
+
 ?>
 
 <?php require_once(__DIR__ . '/../includes/header.php'); ?>
@@ -27,16 +30,19 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         color: #1e293b;
     }
+
     .form-shell {
         max-width: 1040px;
         margin: 0 auto;
         padding: 2rem 1.5rem 3.5rem;
     }
+
     .page-title {
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #0f172a;
     }
+
     .service-form-card {
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.06);
@@ -44,9 +50,11 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
         overflow: hidden;
     }
+
     .service-form-body {
         padding: 2rem;
     }
+
     .section-heading {
         font-size: 0.8rem;
         font-weight: 700;
@@ -57,12 +65,14 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         padding-bottom: 0.5rem;
         border-bottom: 1px solid #f1f5f9;
     }
+
     .form-label {
         font-size: 0.875rem;
         font-weight: 600;
         color: #334155;
         margin-bottom: 0.4rem;
     }
+
     .form-control,
     .form-select {
         padding: 0.65rem 0.9rem;
@@ -72,21 +82,25 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         color: #0f172a;
         transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+
     .form-control:focus,
     .form-select:focus {
         border-color: #0d6efd;
         box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
     }
+
     .form-control.is-invalid,
     .form-select.is-invalid {
         border-color: #dc3545;
         background-image: none;
     }
+
     .form-control.is-invalid:focus,
     .form-select.is-invalid:focus {
         border-color: #dc3545;
         box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.12);
     }
+
     .field-error {
         display: flex;
         align-items: center;
@@ -101,6 +115,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         font-weight: 500;
         line-height: 1.35;
     }
+
     .alert-modern-danger {
         display: flex;
         align-items: flex-start;
@@ -113,11 +128,13 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         margin-bottom: 1.5rem;
         font-size: 0.875rem;
     }
+
     .field-hint {
         font-size: 0.78rem;
         color: #64748b;
         margin-top: 0.3rem;
     }
+
     .btn-back-link {
         display: inline-flex;
         align-items: center;
@@ -132,11 +149,13 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         text-decoration: none;
         transition: all 0.18s ease;
     }
+
     .btn-back-link:hover {
         background-color: #f8fafc;
         color: #0f172a;
         border-color: #cbd5e1;
     }
+
     .form-footer-bar {
         background-color: #f8fafc;
         border-top: 1px solid #f1f5f9;
@@ -146,6 +165,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         align-items: center;
         gap: 0.75rem;
     }
+
     .btn-save-modern {
         border-radius: 10px;
         padding: 0.6rem 1.35rem;
@@ -153,6 +173,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
         font-size: 0.9rem;
         transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
     .btn-save-modern:hover {
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(25, 135, 84, 0.22);
@@ -189,7 +210,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                 <!-- Section 1: Service Identity -->
                 <div class="section-heading">Service Details</div>
                 <div class="row g-4 mb-4">
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-12">
                         <label for="service-name" class="form-label">Service Name <span class="text-danger">*</span></label>
                         <input
                             type="text"
@@ -198,8 +219,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             name="name"
                             value="<?= $oldName ?>"
                             placeholder="e.g., Payment Gateway API"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['name'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -209,17 +229,17 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                         <div class="field-hint">A clear display name shown on the dashboard.</div>
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-12">
                         <label for="service-url" class="form-label">Endpoint URL <span class="text-danger">*</span></label>
                         <input
+                            style="height:74px;"
                             type="text"
                             class="form-control <?= isset($errors['url']) ? 'is-invalid' : '' ?>"
                             id="service-url"
                             name="url"
                             value="<?= $oldUrl ?>"
                             placeholder="https://api.example.com/health"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['url'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -236,8 +256,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             id="service-description"
                             name="description"
                             rows="2"
-                            placeholder="Optional notes about this service, environment, or owner..."
-                        ><?= $oldDescription ?></textarea>
+                            placeholder="Optional notes about this service, environment, or owner..."><?= $oldDescription ?></textarea>
                         <?php if (isset($errors['description'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -277,8 +296,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             name="expected_http_code"
                             value="<?= $oldExpectedCode ?>"
                             placeholder="200"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['expected_http_code'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -298,8 +316,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             name="check_interval_seconds"
                             value="<?= $oldCheckInterval ?>"
                             placeholder="60"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['check_interval_seconds'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -319,8 +336,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             name="timeout_seconds"
                             value="<?= $oldTimeout ?>"
                             placeholder="120"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['timeout_seconds'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -340,8 +356,7 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                             name="warning_threshold_ms"
                             value="<?= $oldWarningThreshold ?>"
                             placeholder="500"
-                            required
-                        >
+                            required>
                         <?php if (isset($errors['warning_threshold_ms'])): ?>
                             <div class="field-error" role="alert">
                                 <i class="bi bi-exclamation-circle-fill"></i>
@@ -350,6 +365,22 @@ $oldWarningThreshold = htmlspecialchars((string)($old['warning_threshold_ms'] ??
                         <?php endif; ?>
                         <div class="field-hint">Response time above this marks status as Slow (min 60ms).</div>
                     </div>
+
+                    <!-- optional field checker -->
+                    <div class="col-12 col-sm-6 col-lg-12">
+                        <label for="value_exists" class="form-label">Value Checker (Optional. separate multiple entries with comma)</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="value_exists"
+                            name="value_exists"
+                            value="<?= $value_exists ?>"
+                            placeholder="Current.temperature"
+                            >
+
+                        <div class="field-hint">Check for value in returned response.</div>
+                    </div>
+                    <!-- optional field checker ends here -->
                 </div>
 
             </div>

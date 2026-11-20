@@ -102,6 +102,7 @@ class ApiServiceController extends ApiService
         $timeout_seconds = trim($_POST['timeout_seconds']);
         $check_interval_seconds = trim($_POST['check_interval_seconds']);
         $warning_threshold_ms = trim($_POST['warning_threshold_ms']);
+        $value_exits = trim($_POST['value_exists']);
 
 
         $this->setName($name);
@@ -112,6 +113,7 @@ class ApiServiceController extends ApiService
         $this->setTimeOutSeconds($timeout_seconds);
         $this->setCheckIntervalSeconds($check_interval_seconds);
         $this->setWarningThresholdMs($warning_threshold_ms);
+        $this->setValueExists($value_exits);
 
 
 
@@ -140,6 +142,9 @@ class ApiServiceController extends ApiService
 
         $api_id = trim($_POST['api_id']);
 
+        $value_exits = trim($_POST['value_exists']);
+
+
 
         $this->setName($name);
         $this->setDescription($description);
@@ -151,7 +156,7 @@ class ApiServiceController extends ApiService
         $this->setWarningThresholdMs($warning_threshold_ms);
         $this->setApiID($api_id);
 
-
+        $this->setValueExists($value_exits);
 
         if ($this->update()) {
             message("API service updated", "success");
