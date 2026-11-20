@@ -10,82 +10,60 @@ class ApiServiceController extends ApiService
     public static function get_status_color($rec)
     {
 
-        if ($rec["current_status"] === "online") {
+        if ($rec["current_status"] === "ONLINE") {
             return ["class" => "success", "color" => "green"];
         }
 
-        if ($rec["current_status"] === "slow") {
+        if ($rec["current_status"] === "SLOW") {
             return ["class" => "warning", "color" => "yellow"];
         }
 
 
-        if ($rec["current_status"] === "failed") {
+        if ($rec["current_status"] === "FAILED") {
             return ["class" => "danger", "color" => "red"];
         }
 
-        if ($rec["current_status"] === "unknown") {
+        if ($rec["current_status"] === "UNKNOWN") {
             return ["class" => "secondary", "color" => "grey"];
         }
     }
 
-    public static function all_services_available()
-    {
+    public function all_api_services(){
 
-        return [
+       $data = [];
 
-            [
-                "api_service_name" => "API ONE",
-                "current_status" => "online",
-                "last_successful_check" =>    "2026-11-23",
-                "last_detected_failure"  =>    "2026-11-20",
-                "average_response_time" =>    "109 ms",
-                "availability_percentage"  =>    "98% (7days)",
-                "recent_result" =>     "success returned 200"
-            ],
+        // return [
 
+        //     [
+        //         "api_service_name" => "API ONE",
+        //         "current_status" => "online",
+        //         "last_successful_check" =>    "2026-11-23",
+        //         "last_detected_failure"  =>    "2026-11-20",
+        //         "average_response_time" =>    "109 ms",
+        //         "availability_percentage"  =>    "98% (7days)",
+        //         "recent_result" =>     "success returned 200"
+        //     ],
 
-            [
-                "api_service_name" => "API TWO",
-                "current_status" => "slow",
-                "last_successful_check" =>    "2026-11-23",
-                "last_detected_failure"  =>    "2026-11-20",
-                "average_response_time" =>    "109 ms",
-                "availability_percentage"  =>    "98% (7days)",
-                "recent_result" =>     "success returned 200"
-            ],
+        $all_api_service = $this->find_all();
+       
+        foreach($all_api_service as $api_service){
+            $data[] = [
+                "api_service_name" => $api_service['name'],
+                "current_status" => "ONLINE",
+                "last_successful_check" => "",
+                "last_detected_failure" => "",
+                "average_response_time" => "",
+                "availability_percentage" => "",
+                "recent_result" => "",
+            ];
+        }
 
-            [
-                "api_service_name" => "API THREE",
-                "current_status" => "failed",
-                "last_successful_check" =>    "2026-11-23",
-                "last_detected_failure"  =>    "2026-11-20",
-                "average_response_time" =>    "109 ms",
-                "availability_percentage"  =>    "98% (7days)",
-                "recent_result" =>     "success returned 200"
-            ],
+        // print_r($all_api_service);
+
+        return $data;
 
 
-            [
-                "api_service_name" => "API FOUR",
-                "current_status" => "unknown",
-                "last_successful_check" =>    "2026-11-23",
-                "last_detected_failure"  =>    "2026-11-20",
-                "average_response_time" =>    "109 ms",
-                "availability_percentage"  =>    "98% (7days)",
-                "recent_result" =>     "success returned 200"
-            ],
-
-            [
-                "api_service_name" => "API FIVE",
-                "current_status" => "unknown",
-                "last_successful_check" =>    "2026-11-23",
-                "last_detected_failure"  =>    "2026-11-20",
-                "average_response_time" =>    "109 ms",
-                "availability_percentage"  =>    "98% (7days)",
-                "recent_result" =>     "success returned 200"
-            ],
-
-        ];
+        
     }
 
 

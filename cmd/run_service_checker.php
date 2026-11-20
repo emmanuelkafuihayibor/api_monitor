@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__.'/../src/Checkers/MonitoringEngine.php');
 
-$outcome = MonitoringEngine::curl_request_runner();
+$outcome = MonitoringEngine::runEngine();
 
 print_r($outcome);

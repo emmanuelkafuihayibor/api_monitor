@@ -107,3 +107,15 @@ $router->post('/process/api-service/delete', function () {
 
     $controller->deleteApiService();
 });
+
+
+$router->post('/process/load-history', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/MonitoringHistoryController.php';
+
+    $controller = new MonitoringHistoryController();
+
+    $controller->loadHistory();
+});

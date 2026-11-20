@@ -1,7 +1,8 @@
 <?php require_once(__DIR__.'/../../src/Controllers/ApiServiceController.php'); ?>
 
 <?php
-$all_service_dash_stats = ApiServiceController::all_services_available();
+ $api_service_controller = new ApiServiceController();
+ $all_service_dash_stats = $api_service_controller->all_api_services();
 ?>
 
 <?php require_once(__DIR__.'/../includes/header.php'); ?>
@@ -248,7 +249,7 @@ $all_service_dash_stats = ApiServiceController::all_services_available();
                         <h2 class="service-name">
                             <span class="text-muted fw-normal me-1"><?= (int)($key + 1) ?>.</span><?= $service_name ?>
                         </h2>
-                        <span class="status-pill bg-<?= $status_class ?> bg-opacity-15 text-<?= $status_class ?>">
+                        <span class="status-pill bg-<?= $status_class ?> bg-opacity-15 text-light">
                             <?= $current_status ?>
                         </span>
                     </div>

@@ -106,7 +106,7 @@
                     <a class="nav-link <?= $currentPath === '/' ? 'active' : '' ?>" aria-current="page" href="/">Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPath === '/admin/history' ? 'active' : '' ?>" href="/admin/history">History</a>
+                    <a class="nav-link <?= $currentPath === '/monitoring-history' ? 'active' : '' ?>" href="/monitoring-history">History</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $currentPath === '/api-service/manage' ? 'active' : '' ?>" href="/api-service/manage">API Services</a>

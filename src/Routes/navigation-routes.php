@@ -64,3 +64,9 @@ $router->get('/api-service/edit/{api_id}', function ($api_id) {
     AuthMiddleware::checkLogin();
     require('../templates/api-service-pages/edit-api-service.php');
 });
+
+
+$router->get('/monitoring-history', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/history-pages/index.php');
+});
