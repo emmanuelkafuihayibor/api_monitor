@@ -2,6 +2,7 @@
 require_once(__DIR__ . '/../Controllers/ApiServiceController.php');
 require_once(__DIR__ . '/../Controllers/MonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/RealMonitoringHistoryController.php');
+require_once(__DIR__ . '/../Controllers/IncidentController.php');
 
 class MonitoringEngine
 {
@@ -16,13 +17,48 @@ class MonitoringEngine
     public static function getEnabledApiService()
     {
         $api_service_controller = new ApiServiceController();
-        return $api_service_controller->find_particular_column("enabled", 1);
+        return self::schedule_checker($api_service_controller->find_particular_column("enabled", 1));
+    }
+
+    public static function schedule_checker($all_services)
+    {
+        $due_tasks = [];
+        $monitoring_history_controller = new MonitoringHistoryController();
+
+        foreach ($all_services as $key => $a_service) {
+            $sql = "SELECT * FROM $monitoring_history_controller->table WHERE api_service_id = :api_service_id ORDER BY id DESC LIMIT 1";
+            $res = $monitoring_history_controller->query_engine($sql, ['api_service_id' => $a_service['id']])->fetch();
+
+            if (empty($res)) {
+                $due_tasks[] = $a_service;
+            } else {
+
+                $interval = $a_service['check_interval_seconds'];
+                $last_checked = $res['checked_at'];
+                $now = date('Y-m-d H:i:s');
+
+
+                $dateTime = new DateTime($last_checked);
+                $dateTime->modify("+{$interval} seconds");
+                $new_date =  $dateTime->format('Y-m-d H:i:s');
+
+                if ($new_date <= $now) {
+                    $due_tasks[] = $a_service;
+                }
+            }
+        }
+
+        echo "\033[32mDUE TASKS:  (".count($due_tasks).")!\033[0m\n";
+        
+
+        return $due_tasks;
     }
 
     public static function curl_request_runner()
     {
         $monitoring_history_controller = new MonitoringHistoryController();
         $real_monitoring_history_controller = new RealMonitoringHistoryController();
+        $incident_controller = new IncidentController();
 
         $all_services = self::getEnabledApiService();
 
@@ -43,8 +79,16 @@ class MonitoringEngine
                 $real_monitoring_history_controller->addHistory($outs);
             }
 
+            if ($real_monitoring_history_controller->checkServiceUp($a_service['id'])) {
+                $incident_controller->save('SERVICE-UP');
+            }
 
- 
+            if ($real_monitoring_history_controller->checkServiceDown($a_service['id'])) {
+                $incident_controller->save('SERVICE-DOWN');
+            }
+
+
+
 
             // write_log
         }

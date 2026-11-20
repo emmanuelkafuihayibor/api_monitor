@@ -84,6 +84,66 @@ class RealMonitoringHistory extends DatabaseService
     }
 
 
+    public function checkServiceUp($api_service_id)
+    {
+        $sql = "SELECT * FROM $this->table WHERE api_service_id = :api_service_id ORDER BY id DESC LIMIT 2";
+        $res = $this->query_engine($sql, ['api_service_id' => $api_service_id])->fetchAll(PDO::FETCH_ASSOC);
+
+
+        if (count($res) == 1) {
+        
+            if ($res[0]['status'] == 'ONLINE') {
+                $_SESSION['real_monitoring_history_id'] = $res[0]['id'];
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+
+        if (count($res) == 2) {
+            if ($res[0]['status'] == 'ONLINE' AND $res[1]['status'] == 'FAILED') {
+                $_SESSION['real_monitoring_history_id'] = $res[0]['id'];
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+
+    public function checkServiceDown($api_service_id)
+    {
+        
+        $sql = "SELECT * FROM $this->table WHERE api_service_id = :api_service_id ORDER BY id DESC LIMIT 2";
+        $res = $this->query_engine($sql, ['api_service_id' => $api_service_id])->fetchAll(PDO::FETCH_ASSOC);
+
+        if (count($res) == 1) {
+        
+            if ($res[0]['status'] == 'FAILED') {
+                $_SESSION['real_monitoring_history_id'] = $res[0]['id'];
+                return true;
+            } else {
+                return false;
+            }
+        }
+       
+        
+        if (count($res) == 2) {
+        
+            if ($res[0]['status'] == 'FAILED' AND $res[1]['status'] == 'ONLINE') {
+                $_SESSION['real_monitoring_history_id'] = $res[0]['id'];
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
 
     public function load_monitoring_history()
     {
