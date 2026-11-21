@@ -7,20 +7,21 @@ require_once(__DIR__ . '/../Controllers/IncidentController.php');
 class MonitoringEngine
 {
 
+    public $outs_array = [];
 
-    public static function runEngine()
+    public function runEngine()
     {
         return self::curl_request_runner();
     }
 
 
-    public static function getEnabledApiService()
+    public function getEnabledApiService()
     {
         $api_service_controller = new ApiServiceController();
-        return self::schedule_checker($api_service_controller->find_particular_column("enabled", 1));
+        return $this->schedule_checker($api_service_controller->find_particular_column("enabled", 1));
     }
 
-    public static function schedule_checker($all_services)
+    public function schedule_checker($all_services)
     {
         $due_tasks = [];
         $monitoring_history_controller = new MonitoringHistoryController();
@@ -54,7 +55,7 @@ class MonitoringEngine
         return $due_tasks;
     }
 
-    public static function curl_request_runner()
+    public function curl_request_runner()
     {
         $monitoring_history_controller = new MonitoringHistoryController();
         $real_monitoring_history_controller = new RealMonitoringHistoryController();
@@ -65,7 +66,15 @@ class MonitoringEngine
         $outs = [];
 
         foreach ($all_services as $a_service) {
-            $outs[] = self::runApiServiceCheck($a_service);
+            $outs = [];
+
+         $monitoring_history_controller = new MonitoringHistoryController();
+         $real_monitoring_history_controller = new RealMonitoringHistoryController();
+         $incident_controller = new IncidentController();
+
+            $outs[] = $this->runApiServiceCheck($a_service);
+            $this->outs_array[] = $outs;
+
             $monitoring_history_controller->addHistory($outs);
             $gen_fail_or_not = $monitoring_history_controller->check_consecutive_failures($a_service['id']);
 
@@ -93,13 +102,13 @@ class MonitoringEngine
             // write_log
         }
 
-        return $outs;
+        return $this->outs_array;
     }
 
     /**
      * Normalizes and validates a service URL before passing it to cURL.
      */
-    private static function normalizeUrl(string $rawUrl): ?string
+    private function normalizeUrl(string $rawUrl): ?string
     {
         // Strip outer whitespace, control characters, and accidental surrounding quotes
         $url = trim($rawUrl, " \t\n\r\0\x0B\"'");
@@ -128,7 +137,7 @@ class MonitoringEngine
     /**
      * Executes a health check against a configured API service using PHP cURL.
      */
-    public static function runApiServiceCheck(array $service, ?array $hostRules = null): array
+    public function runApiServiceCheck(array $service, ?array $hostRules = null): array
     {
         $rawUrl = (string) ($service['url'] ?? '');
         $method = strtoupper(trim((string) ($service['http_method'] ?? 'GET')));
@@ -140,7 +149,7 @@ class MonitoringEngine
 
         $startTime = microtime(true);
 
-        $url = self::normalizeUrl($rawUrl);
+        $url = $this->normalizeUrl($rawUrl);
         if ($url === null) {
             return [
                 'api_service_id' => $service['id'],
@@ -227,7 +236,7 @@ class MonitoringEngine
         // check if a particular field exist in response starts here
 
         if (isset($service['value_exists']) and $service['value_exists'] != "") {
-            $found_check_value_exists = Self::check_major_value_exists_in_response($responseBody, $service['value_exists']);
+            $found_check_value_exists = $this->check_major_value_exists_in_response($responseBody, $service['value_exists']);
         } else {
             $found_check_value_exists = "No value checks available for this api service";
         }
@@ -289,7 +298,7 @@ class MonitoringEngine
 
 
 
-    public static function check_major_value_exists_in_response($responseBody, $value_exists)
+    public function check_major_value_exists_in_response($responseBody, $value_exists)
     {
 
 
@@ -298,7 +307,7 @@ class MonitoringEngine
 
         foreach ($major_value_rules as $a_major_rule) {
             $raw = json_decode($responseBody, 1);
-            $all_results_of_value_check[$a_major_rule] = Self::check_value_exists_in_response($raw, $a_major_rule);
+            $all_results_of_value_check[$a_major_rule] = $this->check_value_exists_in_response($raw, $a_major_rule);
         }
 
 
@@ -306,7 +315,7 @@ class MonitoringEngine
         return $all_results_of_value_check;
     }
 
-    public static function check_value_exists_in_response($draw, $value_exists)
+    public function check_value_exists_in_response($draw, $value_exists)
     {
 
 

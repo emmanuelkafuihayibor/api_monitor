@@ -3,6 +3,11 @@
 <?php
  $api_service_controller = new ApiServiceController();
  $all_service_dash_stats = $api_service_controller->all_api_services();
+ 
+ $online = $all_service_dash_stats['online'];
+ $failed = $all_service_dash_stats['failed'];
+ $slow = $all_service_dash_stats['slow'];
+ $unknown = $all_service_dash_stats['unknown'];
 ?>
 
 <?php require_once(__DIR__.'/../includes/header.php'); ?>
@@ -181,7 +186,7 @@
                         </svg>
                     </span>
                 </div>
-                <div class="kpi-value">21</div>
+                <div class="kpi-value"><?= $online ?></div>
             </div>
         </div>
 
@@ -196,7 +201,7 @@
                         </svg>
                     </span>
                 </div>
-                <div class="kpi-value">21</div>
+                <div class="kpi-value"><?= $slow ?></div>
             </div>
         </div>
 
@@ -212,7 +217,7 @@
                         </svg>
                     </span>
                 </div>
-                <div class="kpi-value">21</div>
+                <div class="kpi-value"><?= $unknown ?></div>
             </div>
         </div>
 
@@ -228,14 +233,14 @@
                         </svg>
                     </span>
                 </div>
-                <div class="kpi-value">21</div>
+                <div class="kpi-value"><?= $failed ?></div>
             </div>
         </div>
     </div>
 
     <!-- API Services Grid -->
     <div class="row g-4">
-        <?php foreach ($all_service_dash_stats as $key => $an_api_service): ?>
+        <?php foreach ($all_service_dash_stats['data'] as $key => $an_api_service): ?>
             <?php
                 $status_color = ApiServiceController::get_status_color($an_api_service);
                 $border_color = htmlspecialchars($status_color['color'] ?? '#0d6efd', ENT_QUOTES, 'UTF-8');
@@ -258,23 +263,23 @@
                         <ul class="metric-list">
                             <li class="metric-row">
                                 <span class="metric-key">Last Success</span>
-                                <span class="metric-val">2026-11-23</span>
+                                <span class="metric-val"><?= $an_api_service['last_successful_check'] ?></span>
                             </li>
                             <li class="metric-row">
                                 <span class="metric-key">Last Failure</span>
-                                <span class="metric-val">2026-11-20</span>
+                                <span class="metric-val"><?= $an_api_service['last_detected_failure'] ?></span>
                             </li>
                             <li class="metric-row">
                                 <span class="metric-key">Avg. Response</span>
-                                <span class="metric-val">109 ms</span>
+                                <span class="metric-val"><?= $an_api_service['average_response_time'] ?> ms</span>
                             </li>
                             <li class="metric-row">
                                 <span class="metric-key">Availability (7d)</span>
-                                <span class="metric-val">98%</span>
+                                <span class="metric-val"><?= $an_api_service['availability_percentage'] ?>%</span>
                             </li>
                             <li class="metric-row">
                                 <span class="metric-key">Recent Result</span>
-                                <span class="metric-val"><code class="metric-code">success returned 200</code></span>
+                                <span class="metric-val"><code class="metric-code"><?= $an_api_service['recent_result'] ?></code></span>
                             </li>
                         </ul>
                     </div>

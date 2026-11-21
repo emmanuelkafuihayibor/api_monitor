@@ -6,7 +6,15 @@ class MonitoringHistoryController extends MonitoringHistory{
 
 
 
+
+
 public function addHistory($history_record){
+    //         echo ">>>>>>>>>>>>>>>>>>>>>START>>>>>>>>>>>>>>>>>>>>>>>>>>";
+    //         echo "\n";
+
+    //    print_r($history_record);
+    //    echo ">>>>>>>>>>>>>>>>>>>>>>>>>>>END>>>>>>>>>>>>>>>>>>>>";
+    //    echo "\n";
       
   
             $history_record = $history_record[0];
@@ -20,6 +28,7 @@ public function addHistory($history_record){
             $this->setCheckedAt(date('Y-m-d H:i:s'));
 
             if($this->save()){
+                $this->unsetAll();
                 return true;
             }else{
                 return false;

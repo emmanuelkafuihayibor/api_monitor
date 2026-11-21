@@ -61,6 +61,17 @@ class MonitoringHistory extends DatabaseService
         $this->value_exists = $value_exists;
     }
 
+    public function unsetAll(){
+       unset($this->api_service_id);
+       unset($this->checked_at);
+       unset($this->http_code);
+       unset($this->response_time_ms);
+       unset($this->status);
+       unset($this->message);
+       unset($this->response_body);
+       unset($this->value_exists);
+    }
+
 
     public function save()
     {

@@ -1,10 +1,17 @@
 <?php
 require_once(__DIR__ . '/../Models/ApiService.php');
 require_once(__DIR__ . '/../Core/CSRF.php');
+require_once(__DIR__.'/../Controllers/MonitoringHistoryController.php');
+require_once(__DIR__.'/../Controllers/RealMonitoringHistoryController.php');
 
 
 class ApiServiceController extends ApiService
 {
+
+   public $online = [];
+   public $slow = [];
+   public $failed = [];
+   public $unknown = [];
 
 
     public static function get_status_color($rec)
@@ -47,20 +54,54 @@ class ApiServiceController extends ApiService
         $all_api_service = $this->find_all();
        
         foreach($all_api_service as $api_service){
+            $monitoring_history_controller = new MonitoringHistoryController();
+            $real_monitoring_history_controller = new RealMonitoringHistoryController();
+            
+           $mon_history = $real_monitoring_history_controller->currentMonitoringData($api_service['id']);
+           $last_successful_check = $real_monitoring_history_controller->lastSuccessfulCheck($api_service['id']);
+           $last_detected_failure = $real_monitoring_history_controller->lastDetectedFailure($api_service['id']);
+           $average_response_time = $real_monitoring_history_controller->averageResponseTime($api_service['id']);
+           $availability = $real_monitoring_history_controller->availability($api_service['id']);
+
+        //    populate dashboard cards
+     
+        if($mon_history == 'UNKNOWN'){
+            $this->unknown[] =  "unknown";
+         }else{
+
+         if($mon_history['status'] == 'ONLINE'){
+            $this->online[] = $mon_history;
+         }
+
+          if($mon_history['status'] == 'SLOW'){
+            $this->slow[] = $mon_history;
+         }
+
+          if($mon_history['status'] == 'FAILED'){
+            $this->failed[] = $mon_history;
+         }
+
+         }
+
+         
+
+
+        //    print_r($mon_history);
+
             $data[] = [
                 "api_service_name" => $api_service['name'],
-                "current_status" => "ONLINE",
-                "last_successful_check" => "",
-                "last_detected_failure" => "",
-                "average_response_time" => "",
-                "availability_percentage" => "",
-                "recent_result" => "",
+                "current_status" => ($mon_history == "UNKNOWN" ? $mon_history : $mon_history['status']),
+                "last_successful_check" => ($mon_history == "UNKNOWN" ? "NA" : $last_successful_check),
+                "last_detected_failure" => ($mon_history == "UNKNOWN" ? "NA" : $last_detected_failure),
+                "average_response_time" => ($mon_history == "UNKNOWN" ? "NA" : $average_response_time),
+                "availability_percentage" => ($mon_history == "UNKNOWN" ? "NA" : $availability),
+                "recent_result" => ($mon_history == "UNKNOWN" ? "NA" : $mon_history['message']),
             ];
         }
 
         // print_r($all_api_service);
 
-        return $data;
+        return ['data' => $data, 'online' => count($this->online), 'failed' => count($this->failed), 'slow' => count($this->slow), 'unknown' => count($this->unknown)];
 
 
         
