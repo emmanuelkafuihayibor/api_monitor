@@ -282,8 +282,35 @@ if(isset($_SESSION['monitoring_history'])){
                             <td class="text-end">
                                 
                                <div class="action-group">
-                                    <a href="/host/edit/<?= $a_hist['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">view</a>
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#view-modal<?= $a_hist['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">view</a>
                                 </div>
+
+
+                                <!-- VIEW MODAL STARTS HERE -->
+
+                                <div class="modal fade" id="view-modal<?= $a_hist['id'] ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                       
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="staticBackdropLabel">View Detail</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                
+
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                                <!-- VIEW MODAL ENDS HERE -->
 
                             </td>
                         </tr>
@@ -297,7 +324,10 @@ if(isset($_SESSION['monitoring_history'])){
     <div class="row mt-3">
         <div class="col-sm-12">
             <div class="card">
-            <canvas id="responseTimeChart"></canvas>
+              <div class="card-header">Response Time(ms) VS Time</div>
+              <div class="card-body" style="height: 450px;">
+                <canvas id="responseTimeChart"></canvas>
+              </div>
         </div>
         </div>
     </div>

@@ -37,5 +37,13 @@ class Incident extends DatabaseService
 
 
 
+    public function process($id){
+        $sql = "UPDATE $this->table SET system_processed = 1 WHERE id = :id";
+        $this->query_engine($sql, ['id'=>$id]);
+        return true;
+    }
+
+
+
 
 }

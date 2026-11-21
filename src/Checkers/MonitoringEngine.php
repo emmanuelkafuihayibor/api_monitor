@@ -3,11 +3,17 @@ require_once(__DIR__ . '/../Controllers/ApiServiceController.php');
 require_once(__DIR__ . '/../Controllers/MonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/RealMonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/IncidentController.php');
+require_once(__DIR__ . '/../Core/Mailer.php');
 
 class MonitoringEngine
 {
 
     public $outs_array = [];
+
+    public function test_mailer()
+    {
+        $this->NotifyServiceUp();
+    }
 
     public function runEngine()
     {
@@ -49,8 +55,8 @@ class MonitoringEngine
             }
         }
 
-        echo "\033[32mDUE TASKS:  (".count($due_tasks).")!\033[0m\n";
-        
+        echo "\033[32mDUE TASKS:  (" . count($due_tasks) . ")!\033[0m\n";
+
 
         return $due_tasks;
     }
@@ -68,9 +74,9 @@ class MonitoringEngine
         foreach ($all_services as $a_service) {
             $outs = [];
 
-         $monitoring_history_controller = new MonitoringHistoryController();
-         $real_monitoring_history_controller = new RealMonitoringHistoryController();
-         $incident_controller = new IncidentController();
+            $monitoring_history_controller = new MonitoringHistoryController();
+            $real_monitoring_history_controller = new RealMonitoringHistoryController();
+            $incident_controller = new IncidentController();
 
             $outs[] = $this->runApiServiceCheck($a_service);
             $this->outs_array[] = $outs;
@@ -335,5 +341,48 @@ class MonitoringEngine
         } else {
             return false;
         }
+    }
+
+
+
+    public function NotifyServiceUp($data)
+    {
+        $mailer = new Mailer(true);
+
+        $mailer->addAddress('emmanuelkafuihayibor@gmail.com');
+
+        $mailer->Subject = 'Service Up - API Monitor';
+
+        $mailer->Body = $mailer->serviceUpTemplate([
+            'service_name' => $data['service_name'],
+            'service_url' => $data['service_url'],
+            'response_time' => $data['response_time_ms'],
+            'status_code' => $data['http_code'],
+            'checked_at' => $data['checked_at'],
+            'dashboard_url' => $data['dashboard_url']
+        ]);
+
+        $mailer->send();
+    }
+
+
+    public function NotifyServiceDown($data)
+    {
+        $mailer = new Mailer(true);
+
+        $mailer->addAddress('emmanuelkafuihayibor@gmail.com');
+
+        $mailer->Subject = 'Service DOWN - API Monitor';
+
+        $mailer->Body = $mailer->serviceDownTemplate([
+            'service_name' => $data['service_name'],
+            'service_url' => $data['service_url'],
+            'response_time' => $data['response_time_ms'],
+            'status_code' => $data['http_code'],
+            'checked_at' => $data['checked_at'],
+            'dashboard_url' => $data['dashboard_url']
+        ]);
+
+        $mailer->send();
     }
 }
