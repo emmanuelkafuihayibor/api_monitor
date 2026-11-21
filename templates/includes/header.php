@@ -15,6 +15,8 @@
   <link href="../../../assets/datatable-v3.1.5/datatables.min.css" rel="stylesheet">
 
   <script src="../../../assets/datatable-v3.1.5/datatables.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>

@@ -150,7 +150,7 @@ class RealMonitoringHistory extends DatabaseService
         $api_service_controller = new ApiServiceController();
         $found_api = $api_service_controller->find_by_id($this->api_service_id);
         $all_hist = $this->find_particular_column('api_service_id', $this->api_service_id);
-        $_SESSION['monitoring_history'] = $all_hist;
+        $_SESSION['monitoring_history']['hist'] = $all_hist;
         $_SESSION['monitoring_history']['api_service_details'] = $found_api[0];
         return true;
     }

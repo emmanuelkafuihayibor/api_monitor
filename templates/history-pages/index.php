@@ -1,14 +1,21 @@
 <?php
-require_once(__DIR__ . '/../../src/Controllers/MonitoringHistoryController.php');
+require_once(__DIR__ . '/../../src/Controllers/RealMonitoringHistoryController.php');
 require_once(__DIR__.'/../../src/Controllers/ApiServiceController.php');
 
-$monitoring_history_controller = new MonitoringHistoryController();
+$real_monitoring_history_controller = new RealMonitoringHistoryController();
 $api_service_controller =  new ApiServiceController();
 
 $all_api_services = $api_service_controller->find_all();
 
 
-// print_r($_SESSION['monitoring_history']['api_service_details']['name']);
+// print_r($_SESSION['monitoring_history']);
+
+if(isset($_SESSION['monitoring_history'])){
+//     $chartData = [
+//     'labels' => ['10:00', '10:05', '10:10', '10:15', '10:20'],
+//     'data' => [120, 150, 110, 350, 180]
+// ];
+}
 
 ?>
 
@@ -226,133 +233,72 @@ $all_api_services = $api_service_controller->find_all();
             <table id="host-table" class="table table-hover align-middle mb-0 w-100">
                 <thead>
                     <tr>
-                        <th>Host Name</th>
-                        <th>Allowed HTTP</th>
-                        <th>Ports</th>
-                        <th>Allow Loopback</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                        <th>Updated</th>
+                        <th>Checked At</th>
+                        <th>HTTP Code</th>
+                        <th>Response Time</th>
+                         <th>Status</th>
+                        <th>Message</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($all_hosts as $a_host): ?>
+                    <?php foreach ($_SESSION['monitoring_history']['hist'] as $a_hist): ?>
                         <?php
-                        $name = htmlspecialchars($a_host['host_name'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $allowed_http = htmlspecialchars($a_host['allowed_http'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $ports = $a_host['ports'] ?? [];
-                        $allow_loopback = ($a_host['allow_loop_back'] ?? false);
-                        $status = ($a_host['status'] ?? false);
-                        $created_at = htmlspecialchars($a_host['created_at'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $updated_at = htmlspecialchars($a_host['updated_at'] ?? '', ENT_QUOTES, 'UTF-8');
+                        
+                        $checked_at = htmlspecialchars($a_hist['checked_at'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $http_code = htmlspecialchars($a_hist['http_code'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $response_time_ms = ($a_hist['response_time_ms']);
+                        $status = $a_hist['status'];
+                        $message = $a_hist['message'];
 
-                        $created_at = htmlspecialchars($a_host['created_at'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $updated_at = htmlspecialchars($a_host['updated_at'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $chartData['labels'][] = $checked_at;
+                        $chartData['data'][] = $response_time_ms;
+                       
                         ?>
                         <tr>
-                            <td class="fw-semibold text-dark text-nowrap"><?= $name ?></td>
+                            <td class="fw-semibold text-dark text-nowrap"><?= $checked_at ?></td>
+                           
+
                             <td>
-                                <span class="endpoint-url" title="<?= $allowed_http ?>"><?= $allowed_http ?></span>
+                                <code><?= $http_code ?></code>
                             </td>
 
                             <td>
-                                <code><?= $ports ?></code>
+                                <?= $response_time_ms ?>
                             </td>
 
+
+
                             <td>
-                                <span class="badge <?= $allow_loopback ? 'bg-success' : 'bg-secondary' ?>">
-                                    <?= $allow_loopback ? 'Yes' : 'No' ?>
+                                <span>
+                                    <?= $status ?>
                                 </span>
                             </td>
 
-
-                            <td>
-                                <span class="badge <?= $status ? 'bg-success' : 'bg-danger' ?>">
-                                    <?= $status ? 'enabled' : 'disabled' ?>
-                                </span>
+                             <td>
+                                <span class="endpoint-url"><?= $message ?></span>
                             </td>
 
-                            <td class="numeric-col text-muted"><?= $created_at ?></td>
-                            <td class="numeric-col text-muted"><?= $updated_at ?></td>
                             <td class="text-end">
-                                <div class="action-group">
-                                    <a href="/host/edit/<?= $a_host['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">Edit</a>
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#confirm-enable-disable<?= $a_host['id'] ?>" class="btn btn-sm btn-outline-<?= $status ? 'warning' : 'success' ?> action-btn"><?= $status ? 'Disable' : 'Enable' ?></a>
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#confirm-delete<?= $a_host['id'] ?>" class="btn btn-sm btn-outline-danger action-btn">Delete</a>
+                                
+                               <div class="action-group">
+                                    <a href="/host/edit/<?= $a_hist['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">view</a>
                                 </div>
-
-                                <!-- MODALS STARTS HERE -->
-
-
-                                <div class="modal fade" id="confirm-enable-disable<?= $a_host['id'] ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <form method="POST" action="/process/host/enable-or-disable">
-                                                <?= CSRF::csrfField() ?>
-                                                <input type="hidden" name="host_id" value="<?= $a_host['id'] ?>">
-                                                <input type="hidden" name="status" value="<?= $a_host['status'] ?>">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="staticBackdropLabel">Confirmation</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="text-center">
-                                                    are you sure you want to <?= $status ? 'disable' : 'enable' ?> <?= $a_host['host_name'] ?> ?
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                <button type="submit" name="enable_disable" class="btn btn-success">Confirm</button>
-                                            </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-
-
-
-
-
-
-
-                                <div class="modal fade" id="confirm-delete<?= $a_host['id'] ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <form method="POST" action="/process/host/delete">
-                                                <?= CSRF::csrfField() ?>
-                                                <input type="hidden" name="host_id" value="<?= $a_host['id'] ?>">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="staticBackdropLabel">Confirmation</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="text-center">
-                                                    are you sure you want to delete <?= $a_host['host_name'] ?> ?
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                <button type="submit" name="enable_disable" class="btn btn-success">Confirm</button>
-                                            </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-
-                                <!-- MODALS ENDS HERE -->
 
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+
+    <div class="row mt-3">
+        <div class="col-sm-12">
+            <div class="card">
+            <canvas id="responseTimeChart"></canvas>
+        </div>
         </div>
     </div>
 
@@ -375,11 +321,61 @@ $all_api_services = $api_service_controller->find_all();
 
             }],
             language: {
-                searchPlaceholder: 'Search Hosts...',
-                emptyTable: 'No hosts available.'
+                searchPlaceholder: 'Search history...',
+                emptyTable: 'No history available.'
             }
         });
     });
 </script>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const chartLabels = <?= json_encode($chartData['labels']) ?>;
+    const chartData = <?= json_encode($chartData['data']) ?>;
+
+    const ctx = document.getElementById('responseTimeChart');
+
+    new Chart(ctx, {
+        type: 'line',
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [{
+                label: 'Response Time (ms)',
+                data: chartData,
+                borderColor: '#4F46E5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                borderWidth: 2,
+                pointRadius: 3,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Response Time (ms)'
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+
+
 
 <?php require_once(__DIR__ . '/../includes/footer.php'); ?>

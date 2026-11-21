@@ -3,7 +3,7 @@
 class SecretsParser{
 
   private static function env_data(){
-     return parse_ini_file('../config/.env');
+     return parse_ini_file(__DIR__.'/../config/.env');
   }
 
   public static function get_database_secrets(){

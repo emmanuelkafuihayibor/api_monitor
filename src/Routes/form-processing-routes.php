@@ -113,9 +113,9 @@ $router->post('/process/load-history', function () {
 
     AuthMiddleware::checkLogin();
 
-    require_once __DIR__ . '/../Controllers/MonitoringHistoryController.php';
+    require_once __DIR__ . '/../Controllers/RealMonitoringHistoryController.php';
 
-    $controller = new MonitoringHistoryController();
+    $controller = new RealMonitoringHistoryController();
 
     $controller->loadHistory();
 });
