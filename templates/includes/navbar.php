@@ -121,7 +121,7 @@
                 </li>
 
                  <li class="nav-item">
-                    <a class="nav-link <?= $currentPath === '/accounts/manage' ? 'active' : '' ?>" href="/hosts/manage">Account Management</a>
+                    <a class="nav-link <?= $currentPath === '/settings' ? 'active' : '' ?>" href="/settings">Settings</a>
                 </li>
 
 

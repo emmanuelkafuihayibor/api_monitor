@@ -39,18 +39,6 @@ class ApiServiceController extends ApiService
 
        $data = [];
 
-        // return [
-
-        //     [
-        //         "api_service_name" => "API ONE",
-        //         "current_status" => "online",
-        //         "last_successful_check" =>    "2026-11-23",
-        //         "last_detected_failure"  =>    "2026-11-20",
-        //         "average_response_time" =>    "109 ms",
-        //         "availability_percentage"  =>    "98% (7days)",
-        //         "recent_result" =>     "success returned 200"
-        //     ],
-
         $all_api_service = $this->find_all();
        
         foreach($all_api_service as $api_service){
@@ -62,6 +50,8 @@ class ApiServiceController extends ApiService
            $last_detected_failure = $real_monitoring_history_controller->lastDetectedFailure($api_service['id']);
            $average_response_time = $real_monitoring_history_controller->averageResponseTime($api_service['id']);
            $availability = $real_monitoring_history_controller->availability($api_service['id']);
+           $hour = $real_monitoring_history_controller->availability($api_service['id'], "-1 days");
+           $availability = "(7Days {$availability} | 24H {$hour})";
 
         //    populate dashboard cards
      
@@ -89,6 +79,7 @@ class ApiServiceController extends ApiService
         //    print_r($mon_history);
 
             $data[] = [
+                "id" => $api_service['id'],
                 "api_service_name" => $api_service['name'],
                 "current_status" => ($mon_history == "UNKNOWN" ? $mon_history : $mon_history['status']),
                 "last_successful_check" => ($mon_history == "UNKNOWN" ? "NA" : $last_successful_check),

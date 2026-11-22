@@ -1,4 +1,5 @@
 config/.env
 config/.env
 config/.env.*
+logs/*
 !config/.env.example

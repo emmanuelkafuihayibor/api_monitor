@@ -70,3 +70,9 @@ $router->get('/monitoring-history', function () {
     AuthMiddleware::checkLogin();
     require('../templates/history-pages/index.php');
 });
+
+
+$router->get('/settings', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/settings-pages/index.php');
+});

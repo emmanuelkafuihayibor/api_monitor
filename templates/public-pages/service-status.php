@@ -1,108 +1,461 @@
 <?php
-require_once(__DIR__ . '/../auth-pages/includes/header.php');
-require_once(__DIR__ . '/../../src/Core/CSRF.php');
 
-$api_services = [
-    ['name' => 'Service 1', 'status' => 'up', 'response_time' => '120ms', 'received_code' => 200, 'expected_code' => 200, 'date' => '2024-06-01'],
-    ['name' => 'Service 2', 'status' => 'down', 'response_time' => 'N/A', 'received_code' => 500, 'expected_code' => 200, 'date' => '2024-06-01'],
-    ['name' => 'Service 3', 'status' => 'up', 'response_time' => '95ms', 'received_code' => 200, 'expected_code' => 200, 'date' => '2024-06-01'],
-];
+require_once __DIR__ . '/../../src/Controllers/ApiServiceController.php';
+
+$api_service_controller = new ApiServiceController();
+$all_service_dash_stats = $api_service_controller->all_api_services();
+
+$online  = (int) ($all_service_dash_stats['online'] ?? 0);
+$failed  = (int) ($all_service_dash_stats['failed'] ?? 0);
+$slow    = (int) ($all_service_dash_stats['slow'] ?? 0);
+$unknown = (int) ($all_service_dash_stats['unknown'] ?? 0);
+
+require_once __DIR__ . '/includes/header.php';
+
+function dashboard_escape($value): string
+{
+    return htmlspecialchars((string) ($value ?? 'N/A'), ENT_QUOTES, 'UTF-8');
+}
 ?>
 
+<style>
+    body {
+        background: #f4f6f9;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1e293b;
+    }
 
+    .dashboard-shell {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3.5rem;
+    }
 
+    .page-title {
+        color: #0f172a;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
 
-<div class="row container-fluid">
-    <div class="col-sm-1"></div>
-    <div class="10">
-        <div class="card mt-5" style="box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 10px;">
-            <div class="card-header">
-                <h3>Public Status Viewing | API Monitoring System</h3>
-                <div class="row">
-                    <div class="col-sm-6">
-                        <a href="/login" class="btn btn-outline-primary mt-3">Login</a>
+    .kpi-card {
+        height: 100%;
+        padding: 1.2rem 1.35rem;
+        background: #fff;
+        border: 1px solid rgba(15, 23, 42, .06);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+    }
 
-                    </div>
+    .kpi-label {
+        color: #64748b;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .kpi-value {
+        color: #0f172a;
+        font-size: 2.1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-icon {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .services-panel {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid rgba(15, 23, 42, .07);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+    }
+
+    .services-panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: 1.15rem 1.25rem;
+        border-bottom: 1px solid #e9eef5;
+    }
+
+    .services-panel-header h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .table-responsive {
+        width: 100%;
+    }
+
+    .services-table {
+        min-width: 1050px;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .services-table thead th {
+        padding: .9rem 1rem;
+        color: #64748b;
+        background: #f8fafc;
+        border-bottom: 1px solid #e9eef5;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .055em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .services-table tbody td {
+        padding: 1rem;
+        color: #334155;
+        border-bottom: 1px solid #eef2f7;
+        font-size: .875rem;
+        white-space: nowrap;
+    }
+
+    .services-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .services-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .service-name {
+        color: #0f172a;
+        font-weight: 650;
+    }
+
+    .service-index {
+        display: inline-flex;
+        width: 26px;
+        height: 26px;
+        align-items: center;
+        justify-content: center;
+        margin-right: .55rem;
+        color: #64748b;
+        background: #f1f5f9;
+        border-radius: 7px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .35rem .65rem;
+        border-radius: 999px;
+        font-size: .72rem;
+        font-weight: 750;
+        letter-spacing: .035em;
+        text-transform: uppercase;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        display: inline-block;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .metric-number {
+        color: #0f172a;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .recent-result {
+        display: inline-block;
+        max-width: 190px;
+        overflow: hidden;
+        padding: .25rem .45rem;
+        color: #475569;
+        background: #f1f5f9;
+        border-radius: 6px;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+
+    .btn-history-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .4rem .65rem;
+        color: #0d6efd;
+        background: rgba(13, 110, 253, .07);
+        border-radius: 7px;
+        font-size: .8rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .btn-history-link:hover {
+        color: #0a58ca;
+        background: rgba(13, 110, 253, .13);
+    }
+
+    .empty-state {
+        padding: 3rem 1rem !important;
+        color: #64748b !important;
+        text-align: center;
+    }
+
+    @media (max-width: 575.98px) {
+        .dashboard-shell {
+            padding: 1.25rem .75rem 2rem;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="dashboard-shell">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h4 page-title mb-1">Service Monitoring Overview</h1>
+            <p class="text-muted small mb-0">
+                Real-time health, latency, and 7-day availability across monitored endpoints
+            </p>
+        </div>
+        <span class="small text-muted">
+            <span class="me-1 d-inline-block rounded-circle bg-success" style="width:8px;height:8px;"></span>
+            Auto-refreshes every 30 seconds
+        </span>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="kpi-label">Online</span>
+                    <span class="kpi-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check-circle fs-5"></i>
+                    </span>
                 </div>
+                <div class="kpi-value" id="online-count"><?= $online ?></div>
             </div>
-            <div class="card-body">
+        </div>
 
-                <main class="container-fluid py-4 px-3 px-lg-4">
-                
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="kpi-label">Slow</span>
+                    <span class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-clock-history fs-5"></i>
+                    </span>
+                </div>
+                <div class="kpi-value" id="slow-count"><?= $slow ?></div>
+            </div>
+        </div>
 
-                    <div class="table-responsive bg-white border rounded">
-                        <table id="service-status-table" class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Service</th>
-                                    <th>Status</th>
-                                    <th>Response Time</th>
-                                    <th>Received Code</th>
-                                    <th>Expected Code</th>
-                                    <th>Date</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($api_services as $a_service): ?>
-                                    <tr>
-                                        <td><?= htmlspecialchars($a_service['name']) ?></td>
-                                        <td><span class="badge bg-secondary"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $a_service['status']))) ?></span></td>
-                                        <td><?= htmlspecialchars($a_service['response_time']) ?></td>
-                                        <td><?= htmlspecialchars($a_service['received_code']) ?></td>
-                                        <td><?= htmlspecialchars($a_service['expected_code']) ?></td>
-                                        <td><?= htmlspecialchars($a_service['date']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </main>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="kpi-label">Unknown</span>
+                    <span class="kpi-icon bg-secondary bg-opacity-10 text-secondary">
+                        <i class="bi bi-question-circle fs-5"></i>
+                    </span>
+                </div>
+                <div class="kpi-value" id="unknown-count"><?= $unknown ?></div>
+            </div>
+        </div>
 
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        new DataTable('#my-loans-table', {
-                            responsive: true,
-                            pageLength: 10,
-                            lengthMenu: [5, 10, 25, 50],
-                            order: [
-                                [3, 'desc']
-                            ],
-                            columnDefs: [{
-                                searchable: false,
-                                orderable: false,
-                                targets: 4
-                            }],
-                            language: {
-                                searchPlaceholder: 'Search my loans...',
-                                emptyTable: 'You have not submitted any loan requests.'
-                            }
-                        });
-                    });
-                </script>
-
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="kpi-label">Failed</span>
+                    <span class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-x-circle fs-5"></i>
+                    </span>
+                </div>
+                <div class="kpi-value" id="failed-count"><?= $failed ?></div>
             </div>
         </div>
     </div>
-    <div class="col-sm-1"></div>
+
+    <section class="services-panel">
+        <div class="services-panel-header">
+            <div>
+                <h2>Monitored API Services</h2>
+                <div class="small text-muted mt-1">Current status and performance details</div>
+            </div>
+            <span class="badge bg-light text-dark border" id="service-count">
+                <?= count($all_service_dash_stats['data'] ?? []) ?> services
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table services-table" id="services-table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Status</th>
+                        <th>Last Success</th>
+                        <th>Last Failure</th>
+                        <th>Avg. Response</th>
+                        <th>Availability (7d)</th>
+                        <th>Recent Result</th>
+                    </tr>
+                </thead>
+                <tbody id="services-container" aria-live="polite">
+                    <?php foreach (($all_service_dash_stats['data'] ?? []) as $key => $service): ?>
+                        <?php
+                            $statusColor = ApiServiceController::get_status_color($service);
+                            $statusClass = preg_replace('/[^a-zA-Z0-9_-]/', '', $statusColor['class'] ?? 'secondary');
+                            $statusText = $service['current_status'] ?? 'UNKNOWN';
+                        ?>
+                        <tr>
+                            <td>
+                                <span class="service-index"><?= (int) $key + 1 ?></span>
+                                <span class="service-name"><?= dashboard_escape($service['api_service_name'] ?? 'Unnamed Service') ?></span>
+                            </td>
+                            <td>
+                                <span class="status-pill bg-<?= dashboard_escape($statusClass) ?> bg-opacity-10 text-light">
+                                    <span class="status-dot"></span>
+                                    <?= dashboard_escape($statusText) ?>
+                                </span>
+                            </td>
+                            <td><?= dashboard_escape($service['last_successful_check'] ?? 'N/A') ?></td>
+                            <td><?= dashboard_escape($service['last_detected_failure'] ?? 'N/A') ?></td>
+                            <td class="metric-number"><?= dashboard_escape($service['average_response_time'] ?? 'N/A') ?> ms</td>
+                            <td class="metric-number"><?= dashboard_escape($service['availability_percentage'] ?? 'N/A') ?>%</td>
+                            <td><code class="recent-result"><?= dashboard_escape($service['recent_result'] ?? 'N/A') ?></code></td>
+                            
+                        </tr>
+                    <?php endforeach; ?>
+
+                    <?php if (empty($all_service_dash_stats['data'])): ?>
+                        <tr>
+                            <td colspan="8" class="empty-state">No API services have been added yet.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 
-
-
-
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        new DataTable('#service-status-table', {
-            responsive: true,
-            pageLength: 10,
-            lengthMenu: [5, 10, 25, 50],
-            order: [[3, 'desc']],
-            columnDefs: [{ searchable: false, orderable: false, targets: 5}],
-            language: {
-                searchPlaceholder: 'Search api service...',
-                emptyTable: 'no api services history available.'
+(() => {
+    'use strict';
+
+    // This assumes the AJAX endpoint is publicly accessible at /ajax/dashboard-stats.php.
+    const dashboardEndpoint = '/ajax/dashboard-stats.php';
+    const refreshInterval = 30000;
+    const servicesContainer = document.getElementById('services-container');
+    let requestInProgress = false;
+
+    const escapeHTML = (value) => String(value ?? 'N/A').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value ?? 0;
+    }
+
+    function renderService(service, index) {
+        const statusClass = String(service.status_class ?? 'secondary')
+            .replace(/[^a-zA-Z0-9_-]/g, '');
+        const statusColor = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark']
+            .includes(statusClass) ? statusClass : 'secondary';
+
+        return `
+            <tr>
+                <td>
+                    <span class="service-index">${index + 1}</span>
+                    <span class="service-name">${escapeHTML(service.api_service_name ?? 'Unnamed Service')}</span>
+                </td>
+                <td>
+                    <span class="status-pill bg-${statusColor} bg-opacity-10 text-light">
+                        <span class="status-dot"></span>
+                        ${escapeHTML(service.current_status ?? 'UNKNOWN')}
+                    </span>
+                </td>
+                <td>${escapeHTML(service.last_successful_check)}</td>
+                <td>${escapeHTML(service.last_detected_failure)}</td>
+                <td class="metric-number">${escapeHTML(service.average_response_time)} ms</td>
+                <td class="metric-number">${escapeHTML(service.availability_percentage)}%</td>
+                <td><code class="recent-result">${escapeHTML(service.recent_result)}</code></td>
+                
+            </tr>`;
+    }
+
+    async function refreshDashboard() {
+        if (requestInProgress || document.hidden) return;
+
+        requestInProgress = true;
+
+        try {
+            const response = await fetch(dashboardEndpoint, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                cache: 'no-store',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error(`Dashboard request failed (${response.status}).`);
             }
-        });
+
+            const result = await response.json();
+
+            if (!result.success || !result.stats || !Array.isArray(result.services)) {
+                throw new Error(result.message || 'Invalid dashboard response.');
+            }
+
+            setText('online-count', result.stats.online);
+            setText('slow-count', result.stats.slow);
+            setText('unknown-count', result.stats.unknown);
+            setText('failed-count', result.stats.failed);
+
+            const count = document.getElementById('service-count');
+            if (count) count.textContent = `${result.services.length} services`;
+
+            servicesContainer.innerHTML = result.services.length
+                ? result.services.map(renderService).join('')
+                : '<tr><td colspan="8" class="empty-state">No API services have been added yet.</td></tr>';
+
+        } catch (error) {
+            console.error('Unable to refresh dashboard:', error);
+        } finally {
+            requestInProgress = false;
+        }
+    }
+
+    // Refresh once when the page loads, then every 30 seconds.
+    refreshDashboard();
+    window.setInterval(refreshDashboard, refreshInterval);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshDashboard();
     });
+})();
 </script>
 
-<?php require_once(__DIR__ . '/../auth-pages/includes/footer.php'); ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

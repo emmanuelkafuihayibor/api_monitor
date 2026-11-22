@@ -43,7 +43,7 @@ class Router
         }
 
         http_response_code(404);
-        require __DIR__ . '/../../templates/404.php';
+        require_once(__DIR__ . '/../../templates/404.php');
     }
 
 
