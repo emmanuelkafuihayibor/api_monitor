@@ -158,6 +158,7 @@ class MonitoringEngine
         $url = $this->normalizeUrl($rawUrl);
         if ($url === null) {
             return [
+                'api_service_name' => $service['name'],
                 'api_service_id' => $service['id'],
                 'status'           => 'FAILED',
                 'http_code'        => 0,
@@ -170,6 +171,8 @@ class MonitoringEngine
 
         if (!in_array($method, ['GET', 'HEAD'], true)) {
             return [
+                'api_service_name' => $service['name'],
+
                 'api_service_id' => $service['id'],
                 'status'           => 'FAILED',
                 'http_code'        => 0,
@@ -184,6 +187,8 @@ class MonitoringEngine
         if ($hostRules !== null && function_exists('urlAllowedByHostRules')) {
             if (!urlAllowedByHostRules($url, $hostRules)) {
                 return [
+                    'api_service_name' => $service['name'],
+
                     'api_service_id' => $service['id'],
                     'status'           => 'FAILED',
                     'http_code'        => 0,
@@ -198,6 +203,8 @@ class MonitoringEngine
         $ch = curl_init();
         if ($ch === false) {
             return [
+                'api_service_name' => $service['name'],
+
                 'api_service_id' => $service['id'],
                 'status'           => 'FAILED',
                 'http_code'        => 0,
@@ -255,6 +262,8 @@ class MonitoringEngine
 
         if ($curlErrno !== 0) {
             return [
+                'api_service_name' => $service['name'],
+
                 'api_service_id' => $service['id'],
                 'status'           => 'FAILED',
                 'http_code'        => $httpCode,
@@ -267,6 +276,8 @@ class MonitoringEngine
 
         if ($httpCode !== $expectedCode) {
             return [
+                'api_service_name' => $service['name'],
+
                 'api_service_id' => $service['id'],
                 'status'           => 'FAILED',
                 'http_code'        => $httpCode,
@@ -279,6 +290,8 @@ class MonitoringEngine
 
         if ($responseTimeMs > $warningThresholdMs) {
             return [
+                'api_service_name' => $service['name'],
+
                 'api_service_id' => $service['id'],
                 'status'           => 'SLOW',
                 'http_code'        => $httpCode,
@@ -290,6 +303,8 @@ class MonitoringEngine
         }
 
         return [
+            'api_service_name' => $service['name'],
+
             'api_service_id' => $service['id'],
             'status'           => 'ONLINE',
             'http_code'        => $httpCode,

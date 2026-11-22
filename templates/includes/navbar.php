@@ -117,7 +117,7 @@
                 </li>
 
                  <li class="nav-item">
-                    <a class="nav-link <?= $currentPath === '/logs/manage' ? 'active' : '' ?>" href="/hosts/manage">System Logs</a>
+                    <a class="nav-link <?= $currentPath === '/logs' ? 'active' : '' ?>" href="/logs">Logs</a>
                 </li>
 
                  <li class="nav-item">

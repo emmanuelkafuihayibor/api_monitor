@@ -236,33 +236,7 @@ $all_hosts = $host_controller->getAllHosts();
     </div>
 
 
-     <div class="col-sm-6">
-        <div class="card">
-            <div class="card-header">Change Password</div>
-            <div class="card-body">
-                <form action="/" method="POST">
-                    <div class="form-group">
-                        <label for="">Old Password</label>
-                        <input type="password" name="old_password" class="form-control">
-                    </div>
-
-                    <div class="form-group mt-2">
-                        <label for="">Confirm Password</label>
-                        <input type="password" name="new_password" class="form-control">
-                    </div>
-
-                    <div class="form-group mt-2">
-                        <label for="">Confirm New Password</label>
-                        <input type="password" name="confirm_new_password" class="form-control">
-                    </div>
-
-                    <div class="form-group mt-3">
-                        <input type="submit" name="change_username" class="btn btn-primary" value="change username">
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    
 
 
     </div>

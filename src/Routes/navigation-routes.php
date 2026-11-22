@@ -76,3 +76,9 @@ $router->get('/settings', function () {
     AuthMiddleware::checkLogin();
     require('../templates/settings-pages/index.php');
 });
+
+
+$router->get('/logs', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/log-pages/index.php');
+});
