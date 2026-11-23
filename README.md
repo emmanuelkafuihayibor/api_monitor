@@ -12,10 +12,10 @@ configuration and monitoring results, and JavaScript to update the dashboard aut
 
 
 ## Installation Instruction
-Access the installation instruction [docs/installation.md] 
+Access the installation instruction [docs/installation.md](docs/installation.md)
 
 
 
 ## Technical Documentation
-Access the installation instruction [docs/technical.md]
+Access the installation instruction [docs/technical.md](docs/technical.md)
 
