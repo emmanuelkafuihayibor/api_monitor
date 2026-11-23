@@ -4,6 +4,7 @@ require_once(__DIR__ . '/../Controllers/MonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/RealMonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/IncidentController.php');
 require_once(__DIR__ . '/../Core/Mailer.php');
+require_once(__DIR__.'/../../config/SecretsParser.php');
 
 
 
@@ -14,7 +15,21 @@ class MonitoringEngine
 
     public function test_mailer()
     {
-        $this->NotifyServiceUp();
+        $parser = new SecretsParser();
+        $mail_dets = $parser->get_mailer_secrets();
+      
+         $data = [
+          'main_receiver' => $mail_dets['MAIL_USER'],
+          'cc_receiver' => $mail_dets['MAIL_USER'],
+          'service_name' => 'TESTING MAIL SERVICE',
+          'service_url' => '',
+          'response_time_ms' => '',
+          'http_code' => '',
+          'checked_at' => '',
+          'dashboard_url' => DASHBOARD_URL
+
+     ];
+        $this->NotifyServiceUp($data);
     }
 
     public function runEngine()

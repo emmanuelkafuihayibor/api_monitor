@@ -73,6 +73,7 @@ class Mailer extends PHPMailer
         $statusCode = $this->escape($data['status_code'] ?? 'N/A');
         $errorMessage = $this->escape($data['error_message'] ?? 'N/A');
         $dashboardUrl = $this->escape($data['dashboard_url'] ?? '#');
+        $date = date('Y');
 
         $errorSection = '';
 
@@ -294,7 +295,7 @@ class Mailer extends PHPMailer
                             font-size: 12px;
                             color: #9ca3af;
                         ">
-                            &copy; {date('Y')} API Monitor. All rights reserved.
+                            &copy; ($date) API Monitor. All rights reserved.
                         </p>
 
                     </td>
