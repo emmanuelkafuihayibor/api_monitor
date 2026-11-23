@@ -8,14 +8,10 @@ $api_service_controller =  new ApiServiceController();
 $all_api_services = $api_service_controller->find_all();
 
 
-// print_r($_SESSION['monitoring_history']);
 
-if (isset($_SESSION['monitoring_history'])) {
-    //     $chartData = [
-    //     'labels' => ['10:00', '10:05', '10:10', '10:15', '10:20'],
-    //     'data' => [120, 150, 110, 350, 180]
-    // ];
-}
+
+$chartData = [];
+$statuschartData = [];
 
 ?>
 
@@ -266,7 +262,6 @@ if (isset($_SESSION['monitoring_history'])) {
                             if ($status == 'SLOW') {
 
                                 $statuschartData['data'][1] = $statuschartData['data'][1] + 1;
-                            
                             }
 
 
@@ -318,57 +313,57 @@ if (isset($_SESSION['monitoring_history'])) {
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body" style="text-align: left;">
-                                                        
-                                                <div class="row">
-                                                    <div class="col-sm-4">
-                                                        <div class="alert alert-<?= $a_hist['status'] == 'ONLINE' ? 'success' : ($a_hist['status'] == 'SLOW' ? 'warning' : 'danger') ?>">STATUS : <?= $a_hist['status'] ?></div>
-                                                    </div>
 
-                                                    <div class="col-sm-4">
-                                                        <div class="alert alert-secondary">HTTP CODE : <?= $a_hist['http_code'] ?></div>
-                                                    </div>
-                                                         
-
-                                                     <div class="col-sm-4">
-                                                        <div class="alert alert-info">RESPONSE TIME (MS) : <?= $a_hist['response_time_ms'] ?></div>
-                                                    </div>
-                                                </div>
-
-
-                                                <div class="row p-2">
-                                                    <div class="col-sm-12 alert-secondary p-3">
-                                                        <div>
-                                                            <strong>Message</strong>
+                                                    <div class="row">
+                                                        <div class="col-sm-4">
+                                                            <div class="alert alert-<?= $a_hist['status'] == 'ONLINE' ? 'success' : ($a_hist['status'] == 'SLOW' ? 'warning' : 'danger') ?>">STATUS : <?= $a_hist['status'] ?></div>
                                                         </div>
-                                                        <article>
-                                                          <?= $a_hist['message'] ?>
-                                                        </article>
-                                                    </div>
-                                                </div>
 
-
-                                                 <div class="row p-2">
-                                                    <div class="col-sm-12 alert-secondary p-3">
-                                                        <div>
-                                                            <strong>Value Checks</strong>
+                                                        <div class="col-sm-4">
+                                                            <div class="alert alert-secondary">HTTP CODE : <?= $a_hist['http_code'] ?></div>
                                                         </div>
-                                                        <article>
-                                                          <?= $a_hist['value_exists'] ?>
-                                                        </article>
-                                                    </div>
-                                                </div>
 
 
-                                                 <div class="row p-2">
-                                                    <div class="col-sm-12 alert-secondary p-3">
-                                                        <div>
-                                                            <strong>Response Body</strong>
+                                                        <div class="col-sm-4">
+                                                            <div class="alert alert-info">RESPONSE TIME (MS) : <?= $a_hist['response_time_ms'] ?></div>
                                                         </div>
-                                                        <article>
-                                                          <?= $a_hist['response_body'] ?>
-                                                        </article>
                                                     </div>
-                                                </div>
+
+
+                                                    <div class="row p-2">
+                                                        <div class="col-sm-12 alert-secondary p-3">
+                                                            <div>
+                                                                <strong>Message</strong>
+                                                            </div>
+                                                            <article>
+                                                                <?= $a_hist['message'] ?>
+                                                            </article>
+                                                        </div>
+                                                    </div>
+
+
+                                                    <div class="row p-2">
+                                                        <div class="col-sm-12 alert-secondary p-3">
+                                                            <div>
+                                                                <strong>Value Checks</strong>
+                                                            </div>
+                                                            <article>
+                                                                <?= $a_hist['value_exists'] ?>
+                                                            </article>
+                                                        </div>
+                                                    </div>
+
+
+                                                    <div class="row p-2">
+                                                        <div class="col-sm-12 alert-secondary p-3">
+                                                            <div>
+                                                                <strong>Response Body</strong>
+                                                            </div>
+                                                            <article>
+                                                                <?= $a_hist['response_body'] ?>
+                                                            </article>
+                                                        </div>
+                                                    </div>
 
                                                 </div>
                                                 <div class="modal-footer">
