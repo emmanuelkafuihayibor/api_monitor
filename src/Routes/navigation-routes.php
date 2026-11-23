@@ -87,3 +87,28 @@ $router->get('/logs', function () {
     AuthMiddleware::checkLogin();
     require('../templates/log-pages/index.php');
 });
+
+
+
+$router->get('/history/export-data/{api_service_id}', function ($api_service_id) {
+    AuthMiddleware::checkLogin();
+    require_once __DIR__ . '/../Core/CSVExporter.php';
+    require_once(__DIR__.'/../Controllers/RealMonitoringHistoryController.php');
+
+    $real_mon_hist = new RealMonitoringHistoryController();
+    $all_hist = $real_mon_hist->find_particular_column('api_service_id', $api_service_id);
+
+    // print_r($all_hist);
+    // die();
+
+    $file_name = $_SESSION['monitoring_history']['api_service_details']['name'] . date('Y-m-d H:i:s');
+
+
+    $record = [
+        'header' => ['ID', 'API SERVICE ID','Checked At','HTTP CODE', 'Response Time (ms)','Status', 'Message','Response Body', 'Value Exists', 'Error Message'],
+           'data' => $all_hist,
+           'filename' => $file_name
+        ];
+
+    CSVExporter::export($record);
+});

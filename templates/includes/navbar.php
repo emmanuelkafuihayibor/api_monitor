@@ -87,11 +87,8 @@
         <!-- Brand Logo & Title -->
         <a class="navbar-brand" href="/">
             <span class="brand-badge">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                </svg>
+                <img src="/assets/images/logo/logo.png" alt="" height="74" width="74">
             </span>
-            API Monitor
         </a>
 
         <!-- Mobile Toggle -->

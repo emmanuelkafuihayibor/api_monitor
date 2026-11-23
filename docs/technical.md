@@ -7,8 +7,6 @@ The application currently provides the following features.
 ### Authentication and User Management
 
 - User sign-in and sign-out.
-- 
-- Notification management.
 
 ### Host Management
 

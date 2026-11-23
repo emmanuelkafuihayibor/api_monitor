@@ -361,11 +361,12 @@ function h(string $str): string
 
 
 
-<!-- Top Navigation Bar -->
-<?php require_once(__DIR__.'/../includes/header.php'); ?>
+
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <?php require_once(__DIR__.'/../includes/header.php'); ?>
 
  <style>
         :root {
@@ -378,17 +379,7 @@ function h(string $str): string
             color: #1e293b;
             font-size: 0.92rem;
         }
-        .navbar-brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background-color: #e0e7ff;
-            color: #3730a3;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-        }
+        
         .card {
             border-color: var(--card-border);
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -461,6 +452,9 @@ function h(string $str): string
         }
     </style>
 
+
+
+
 <div class="container container-fluid mt-3 mb-5">
 
     <?php if ($rawContent === ''): ?>
@@ -517,7 +511,7 @@ function h(string $str): string
 
     <!-- KPI Summary Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl">
+        <div class="col-12 col-sm-3 col-xl">
             <div class="card kpi-card h-100">
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="kpi-icon bg-primary-subtle text-primary">
@@ -531,7 +525,7 @@ function h(string $str): string
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl">
+        <div class="col-12 col-sm-3 col-xl">
             <div class="card kpi-card h-100">
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="kpi-icon bg-success-subtle text-success">
@@ -545,7 +539,7 @@ function h(string $str): string
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl">
+        <div class="col-12 col-sm-3 col-xl">
             <div class="card kpi-card h-100">
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="kpi-icon bg-warning-subtle text-warning-emphasis">
@@ -559,7 +553,7 @@ function h(string $str): string
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl">
+        <div class="col-12 col-sm-3 col-xl">
             <div class="card kpi-card h-100">
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="kpi-icon bg-danger-subtle text-danger">
@@ -573,7 +567,7 @@ function h(string $str): string
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl">
+        <div class="col-12 col-sm-3 col-xl">
             <div class="card kpi-card h-100">
                 <div class="card-body d-flex align-items-center gap-3">
                     <div class="kpi-icon bg-info-subtle text-info-emphasis">

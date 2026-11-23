@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../src/Controllers/RealMonitoringHistoryController.php');
-require_once(__DIR__.'/../../src/Controllers/ApiServiceController.php');
+require_once(__DIR__ . '/../../src/Controllers/ApiServiceController.php');
 
 $real_monitoring_history_controller = new RealMonitoringHistoryController();
 $api_service_controller =  new ApiServiceController();
@@ -10,11 +10,11 @@ $all_api_services = $api_service_controller->find_all();
 
 // print_r($_SESSION['monitoring_history']);
 
-if(isset($_SESSION['monitoring_history'])){
-//     $chartData = [
-//     'labels' => ['10:00', '10:05', '10:10', '10:15', '10:20'],
-//     'data' => [120, 150, 110, 350, 180]
-// ];
+if (isset($_SESSION['monitoring_history'])) {
+    //     $chartData = [
+    //     'labels' => ['10:00', '10:05', '10:10', '10:15', '10:20'],
+    //     'data' => [120, 150, 110, 350, 180]
+    // ];
 }
 
 ?>
@@ -186,151 +186,235 @@ if(isset($_SESSION['monitoring_history'])){
     <div class="row mb-5">
         <div class="col-sm-4">
             <div class="card shadow-lg">
-            <div class="card-header">API Service History</div>
-            <div class="card-body">
-                <form action="/process/load-history" method="POST">
-                 <div class="form-group">
-                    <select name="api_service_id" id="" class="form-control">
-                     <option value=""></option>
+                <div class="card-header">API Service History</div>
+                <div class="card-body">
+                    <form action="/process/load-history" method="POST">
+                        <div class="form-group">
+                            <select name="api_service_id" id="" class="form-control" required>
+                                <option value=""></option>
 
-                     <?php foreach($all_api_services as $an_api_service): ?>
+                                <?php foreach ($all_api_services as $an_api_service): ?>
 
-                        <option value="<?= $an_api_service['id'] ?>"><?= $an_api_service['name'] ?></option>
+                                    <option value="<?= $an_api_service['id'] ?>"><?= $an_api_service['name'] ?></option>
 
-                        <?php endforeach; ?>
-                     
-                 </select>  
-                 </div>    
+                                <?php endforeach; ?>
 
-                 <div class="form-group mt-3">
-                    <input type="submit" name="load_history" value="load" class="btn btn-primary">
-                 </div>
-                </form>
+                            </select>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <input type="submit" name="load_history" value="load" class="btn btn-primary">
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-        </div>
     </div>
 
 
 
-    <?php if(isset($_SESSION['monitoring_history'])){ ?>
+    <?php if (isset($_SESSION['monitoring_history'])) { ?>
 
-    <!-- Top Header & Primary CTA -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h1 class="h4 page-title mb-1">History</h1>
-            <p class="text-muted small mb-0">Monitoring history of <?= $_SESSION['monitoring_history']['api_service_details']['name'] ?></p>
+        <!-- Top Header & Primary CTA -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <h1 class="h4 page-title mb-1">History</h1>
+                <p class="text-muted small mb-0">Monitoring history of <?= $_SESSION['monitoring_history']['api_service_details']['name'] ?></p>
+            </div>
+            <a href="/history/export-data/<?= $_SESSION['monitoring_history']['api_service_details']['id'] ?>" class="btn btn-primary btn-add-host">
+                <i class="bi bi-plus-lg"></i>
+                export
+            </a>
         </div>
-        <a href="/hosts/add" class="btn btn-primary btn-add-host">
-            <i class="bi bi-plus-lg"></i>
-            export
-        </a>
-    </div>
 
-    <!-- Table Card -->
-    <div class="table-card">
-        <div class="table-responsive">
-            <table id="host-table" class="table table-hover align-middle mb-0 w-100">
-                <thead>
-                    <tr>
-                        <th>Checked At</th>
-                        <th>HTTP Code</th>
-                        <th>Response Time</th>
-                         <th>Status</th>
-                        <th>Message</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($_SESSION['monitoring_history']['hist'] as $a_hist): ?>
-                        <?php
-                        
-                        $checked_at = htmlspecialchars($a_hist['checked_at'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $http_code = htmlspecialchars($a_hist['http_code'] ?? '', ENT_QUOTES, 'UTF-8');
-                        $response_time_ms = ($a_hist['response_time_ms']);
-                        $status = $a_hist['status'];
-                        $message = $a_hist['message'];
-
-                        $chartData['labels'][] = $checked_at;
-                        $chartData['data'][] = $response_time_ms;
-                       
-                        ?>
+        <!-- Table Card -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table id="host-table" class="table table-hover align-middle mb-0 w-100">
+                    <thead>
                         <tr>
-                            <td class="fw-semibold text-dark text-nowrap"><?= $checked_at ?></td>
-                           
+                            <th>Checked At</th>
+                            <th>HTTP Code</th>
+                            <th>Response Time</th>
+                            <th>Status</th>
+                            <th>Message</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        $statuschartData['labels'] = ['ONLINE', 'SLOW', 'FAILED'];
+                        $statuschartData['data'] = [0, 0, 0];
+                        ?>
+                        <?php foreach ($_SESSION['monitoring_history']['hist'] as $a_hist): ?>
+                            <?php
 
-                            <td>
-                                <code><?= $http_code ?></code>
-                            </td>
+                            $checked_at = htmlspecialchars($a_hist['checked_at'] ?? '', ENT_QUOTES, 'UTF-8');
+                            $http_code = htmlspecialchars($a_hist['http_code'] ?? '', ENT_QUOTES, 'UTF-8');
+                            $response_time_ms = ($a_hist['response_time_ms']);
+                            $status = $a_hist['status'];
+                            $message = $a_hist['message'];
 
-                            <td>
-                                <?= $response_time_ms ?>
-                            </td>
-
-
-
-                            <td>
-                                <span>
-                                    <?= $status ?>
-                                </span>
-                            </td>
-
-                             <td>
-                                <span class="endpoint-url"><?= $message ?></span>
-                            </td>
-
-                            <td class="text-end">
-                                
-                               <div class="action-group">
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#view-modal<?= $a_hist['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">view</a>
-                                </div>
+                            $chartData['labels'][] = $checked_at;
+                            $chartData['data'][] = $response_time_ms;
 
 
-                                <!-- VIEW MODAL STARTS HERE -->
+                            if ($status == 'ONLINE') {
+                                $statuschartData['data'][0] = $statuschartData['data'][0] + 1;
+                            }
 
-                                <div class="modal fade" id="view-modal<?= $a_hist['id'] ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                                    <div class="modal-dialog modal-lg">
-                                        <div class="modal-content">
-                                       
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="staticBackdropLabel">View Detail</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            if ($status == 'SLOW') {
+
+                                $statuschartData['data'][1] = $statuschartData['data'][1] + 1;
+                            
+                            }
+
+
+                            if ($status == 'FAILED') {
+                                $statuschartData['data'][2] = $statuschartData['data'][2] + 1;
+                            }
+
+
+                            ?>
+                            <tr>
+                                <td class="fw-semibold text-dark text-nowrap"><?= $checked_at ?></td>
+
+
+                                <td>
+                                    <code><?= $http_code ?></code>
+                                </td>
+
+                                <td>
+                                    <?= $response_time_ms ?>
+                                </td>
+
+
+
+                                <td>
+                                    <span>
+                                        <?= $status ?>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="endpoint-url"><?= $message ?></span>
+                                </td>
+
+                                <td class="text-end">
+
+                                    <div class="action-group">
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#view-modal<?= $a_hist['id'] ?>" class="btn btn-sm btn-outline-primary action-btn">view</a>
+                                    </div>
+
+
+                                    <!-- VIEW MODAL STARTS HERE -->
+
+                                    <div class="modal fade" id="view-modal<?= $a_hist['id'] ?>" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="staticBackdropLabel"><?= $_SESSION['monitoring_history']['api_service_details']['name'] ?></h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body" style="text-align: left;">
+                                                        
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <div class="alert alert-<?= $a_hist['status'] == 'ONLINE' ? 'success' : ($a_hist['status'] == 'SLOW' ? 'warning' : 'danger') ?>">STATUS : <?= $a_hist['status'] ?></div>
+                                                    </div>
+
+                                                    <div class="col-sm-4">
+                                                        <div class="alert alert-secondary">HTTP CODE : <?= $a_hist['http_code'] ?></div>
+                                                    </div>
+                                                         
+
+                                                     <div class="col-sm-4">
+                                                        <div class="alert alert-info">RESPONSE TIME (MS) : <?= $a_hist['response_time_ms'] ?></div>
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="row p-2">
+                                                    <div class="col-sm-12 alert-secondary p-3">
+                                                        <div>
+                                                            <strong>Message</strong>
+                                                        </div>
+                                                        <article>
+                                                          <?= $a_hist['message'] ?>
+                                                        </article>
+                                                    </div>
+                                                </div>
+
+
+                                                 <div class="row p-2">
+                                                    <div class="col-sm-12 alert-secondary p-3">
+                                                        <div>
+                                                            <strong>Value Checks</strong>
+                                                        </div>
+                                                        <article>
+                                                          <?= $a_hist['value_exists'] ?>
+                                                        </article>
+                                                    </div>
+                                                </div>
+
+
+                                                 <div class="row p-2">
+                                                    <div class="col-sm-12 alert-secondary p-3">
+                                                        <div>
+                                                            <strong>Response Body</strong>
+                                                        </div>
+                                                        <article>
+                                                          <?= $a_hist['response_body'] ?>
+                                                        </article>
+                                                    </div>
+                                                </div>
+
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                </div>
+
                                             </div>
-                                            <div class="modal-body">
-                                                
-
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                            </div>
-                                        
                                         </div>
                                     </div>
-                                </div>
 
 
 
-                                <!-- VIEW MODAL ENDS HERE -->
+                                    <!-- VIEW MODAL ENDS HERE -->
 
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
 
 
-    <div class="row mt-3">
-        <div class="col-sm-12">
-            <div class="card">
-              <div class="card-header">Response Time(ms) VS Time</div>
-              <div class="card-body" style="height: 450px;">
-                <canvas id="responseTimeChart"></canvas>
-              </div>
+        <div class="row mt-3">
+            <div class="col-sm-6">
+                <div class="card">
+                    <div class="card-header">Response Time(ms) VS Time</div>
+                    <div class="card-body" style="height: 450px;">
+                        <canvas id="responseTimeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="card">
+                    <div class="card-header">Status Frequency Chart</div>
+                    <div class="card-body" style="height: 450px;">
+                        <canvas id="statusTimeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
         </div>
-        </div>
-    </div>
+
+
+
 
     <?php } ?>
 </div>
@@ -361,51 +445,96 @@ if(isset($_SESSION['monitoring_history'])){
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
-    const chartLabels = <?= json_encode($chartData['labels']) ?>;
-    const chartData = <?= json_encode($chartData['data']) ?>;
+        const chartLabels = <?= json_encode($chartData['labels']) ?>;
+        const chartData = <?= json_encode($chartData['data']) ?>;
 
-    const ctx = document.getElementById('responseTimeChart');
+        const ctx = document.getElementById('responseTimeChart');
 
-    new Chart(ctx, {
-        type: 'line',
+        new Chart(ctx, {
+            type: 'line',
 
-        data: {
-            labels: chartLabels,
+            data: {
+                labels: chartLabels,
 
-            datasets: [{
-                label: 'Response Time (ms)',
-                data: chartData,
-                borderColor: '#4F46E5',
-                backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                borderWidth: 2,
-                pointRadius: 3,
-                fill: true,
-                tension: 0.3
-            }]
-        },
+                datasets: [{
+                    label: 'Response Time (ms)',
+                    data: chartData,
+                    borderColor: '#4F46E5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
 
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
 
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Response Time (ms)'
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Response Time (ms)'
+                        }
                     }
                 }
             }
-        }
-    });
+        });
 
-});
+    });
 </script>
 
 
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const chartLabels = <?= json_encode($statuschartData['labels']) ?>;
+        const chartData = <?= json_encode($statuschartData['data']) ?>;
+
+        const ctx = document.getElementById('statusTimeChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [{
+                    label: 'Status',
+                    data: chartData,
+                    borderColor: '#4F46E5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Frequency'
+                        }
+                    }
+                }
+            }
+        });
+
+    });
+</script>
 
 
 <?php require_once(__DIR__ . '/../includes/footer.php'); ?>

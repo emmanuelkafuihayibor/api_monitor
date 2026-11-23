@@ -1,4 +1,4 @@
-# Inventory Management System
+# API MONITOR
 
 A PHP and PostgreSQL web application for managing organisational equipment, categories, locations, equipment loans, maintenance activities, and related administration.
 
