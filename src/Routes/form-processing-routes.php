@@ -119,3 +119,63 @@ $router->post('/process/load-history', function () {
 
     $controller->loadHistory();
 });
+
+
+
+$router->post('/process/change-username', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/UserController.php';
+
+    $controller = new UserController();
+
+    $controller->changeUsername();
+});
+
+
+$router->post('/process/change-password', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/UserController.php';
+
+    $controller = new UserController();
+
+    $controller->changePassword();
+});
+
+
+$router->post('/process/notification/enable-disable', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/NotifyController.php';
+
+    $controller = new NotifyController();
+
+    $controller->changeStatus();
+});
+
+$router->post('/process/change-main-notification-receiver', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/NotifyController.php';
+
+    $controller = new NotifyController();
+
+    $controller->changeMainReceiver();
+});
+
+
+$router->post('/process/change-cc-receivers', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/NotifyController.php';
+
+    $controller = new NotifyController();
+
+    $controller->changeCCReceiver();
+});

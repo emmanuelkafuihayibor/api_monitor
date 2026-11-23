@@ -184,10 +184,10 @@ $all_hosts = $host_controller->getAllHosts();
     <div class="row">
 
     <div class="col-sm-6">
-        <div class="card">
+        <div class="card shadow-lg">
             <div class="card-header">Change Username</div>
             <div class="card-body">
-                <form action="/" method="POST">
+                <form action="/process/change-username" method="POST">
                     <div class="form-group">
                         <label for="">Username</label>
                         <input type="text" name="username" class="form-control">
@@ -208,13 +208,13 @@ $all_hosts = $host_controller->getAllHosts();
 
 
     <div class="col-sm-6">
-        <div class="card">
+        <div class="card shadow-lg">
             <div class="card-header">Change Password</div>
             <div class="card-body">
-                <form action="/" method="POST">
+                <form action="/process/change-password" method="POST">
                     <div class="form-group">
                         <label for="">Old Password</label>
-                        <input type="password" name="old_password" class="form-control">
+                        <input type="password" name="password" class="form-control">
                     </div>
 
                     <div class="form-group mt-2">

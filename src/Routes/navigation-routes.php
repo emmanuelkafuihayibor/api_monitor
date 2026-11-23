@@ -78,6 +78,11 @@ $router->get('/settings', function () {
 });
 
 
+$router->get('/notification', function () {
+    AuthMiddleware::checkLogin();
+    require('../templates/notify-pages/index.php');
+});
+
 $router->get('/logs', function () {
     AuthMiddleware::checkLogin();
     require('../templates/log-pages/index.php');

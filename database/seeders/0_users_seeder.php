@@ -4,9 +4,9 @@ return [
     "
         INSERT INTO users (username, email, password)
         VALUES (
-            'Admin',
+            'admin',
             'admin@example.com',
-            '" . password_hash('Admin@123', PASSWORD_BCRYPT) . "'
+            '" . password_hash('admin123', PASSWORD_BCRYPT) . "'
         );
     ",
 

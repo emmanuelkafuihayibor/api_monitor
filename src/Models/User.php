@@ -7,6 +7,7 @@ class User extends DatabaseService
 
     private $username;
     private $password;
+    private $new_password;
 
     public function __construct()
     {
@@ -23,6 +24,10 @@ class User extends DatabaseService
         $this->password = $password;
     }
 
+    public function setNewPassword($new_password)
+    {
+        $this->new_password = $new_password;
+    }
 
     public function validate()
     {
@@ -69,4 +74,23 @@ class User extends DatabaseService
             }
         }
     }
+
+
+
+
+    public function change_username(){
+        $sql = "UPDATE $this->table SET username = :username WHERE id= :id";
+        return $this->query_engine($sql, ['username' => $this->username, 'id' => $_SESSION['user_details']['id']]);
+    }
+
+
+     public function change_password(){
+        $this->new_password = password_hash($this->new_password, PASSWORD_BCRYPT);
+        $sql = "UPDATE $this->table SET password = :password WHERE id= :id";
+        $_SESSION['user_details']['password'] = $this->new_password;
+        return $this->query_engine($sql, ['password' => $this->new_password, 'id' => $_SESSION['user_details']['id']]);
+    }
+
+
+
 }

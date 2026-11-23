@@ -121,6 +121,10 @@
                 </li>
 
                  <li class="nav-item">
+                    <a class="nav-link <?= $currentPath === '/notification' ? 'active' : '' ?>" href="/notification">Notification</a>
+                </li>
+
+                 <li class="nav-item">
                     <a class="nav-link <?= $currentPath === '/settings' ? 'active' : '' ?>" href="/settings">Settings</a>
                 </li>
 

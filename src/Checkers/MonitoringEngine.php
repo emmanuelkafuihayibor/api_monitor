@@ -5,6 +5,8 @@ require_once(__DIR__ . '/../Controllers/RealMonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/IncidentController.php');
 require_once(__DIR__ . '/../Core/Mailer.php');
 
+
+
 class MonitoringEngine
 {
 
@@ -364,7 +366,11 @@ class MonitoringEngine
     {
         $mailer = new Mailer(true);
 
-        $mailer->addAddress('emmanuelkafuihayibor@gmail.com');
+        $mailer->addAddress($data['main_receiver']);
+
+        if ($data['cc_receiver'] != null) {
+            $mailer->addCC($data['cc_receiver']);
+        }
 
         $mailer->Subject = 'Service Up - API Monitor';
 
@@ -385,7 +391,11 @@ class MonitoringEngine
     {
         $mailer = new Mailer(true);
 
-        $mailer->addAddress('emmanuelkafuihayibor@gmail.com');
+        $mailer->addAddress($data['main_receiver']);
+
+        if ($data['cc_receiver'] != null) {
+            $mailer->addCC($data['cc_receiver']);
+        }
 
         $mailer->Subject = 'Service DOWN - API Monitor';
 
