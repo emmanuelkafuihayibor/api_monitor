@@ -155,7 +155,27 @@ DB_USER=api_monitoring_system_db_user
 DB_USER_PWD=your_secure_password
 ```
 
+```ini
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USER=admin@example.com
+MAIL_PWD=''
+
+MAIL_FROM_ADDRESS=admin@example.com
+MAIL_FROM_NAME="API Monitor"
+```
+
 Save the file. Keep `.env` private and ensure it cannot be accessed through the web server. Apache's document root must point to `public/`, not the project root.
+
+### 5.5 Testing Email Service
+In the project root directory
+```bash 
+   php cmd/run_mail_test.php
+```
+if your email configuration is good you will see.
+```bash
+   Test email sent successfully
+```   
 
 ## 6. Run Migrations and Seeders
 

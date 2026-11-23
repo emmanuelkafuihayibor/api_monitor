@@ -29,7 +29,12 @@ class MonitoringEngine
           'dashboard_url' => DASHBOARD_URL
 
      ];
-        $this->NotifyServiceUp($data);
+        
+     if($this->NotifyServiceUp($data)){
+        echo "Test email sent successfully";
+     }else{
+        echo "Failed to send test email";
+     }
     }
 
     public function runEngine()
@@ -398,7 +403,11 @@ class MonitoringEngine
             'dashboard_url' => $data['dashboard_url']
         ]);
 
-        $mailer->send();
+        if($mailer->send()){
+            return true;
+        }else{
+            return false;
+        }
     }
 
 
@@ -423,6 +432,10 @@ class MonitoringEngine
             'dashboard_url' => $data['dashboard_url']
         ]);
 
-        $mailer->send();
+         if($mailer->send()){
+            return true;
+        }else{
+            return false;
+        }
     }
 }
