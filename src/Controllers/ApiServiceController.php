@@ -176,6 +176,10 @@ class ApiServiceController extends ApiService
         }
     }
 
+    public function hostEnableOrDisableAllRelatedAPIS($host_id, $status){
+        return $this->HostForceUpdateAPIStatus($host_id, $status);
+    }
+
 
 
     public function enableOrDisable()

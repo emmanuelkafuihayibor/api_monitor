@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../Models/Host.php');
 require_once(__DIR__ . '/../Core/CSRF.php');
+require_once(__DIR__ . '/../Controllers/ApiServiceController.php');
 
 class HostController extends Host
 {
@@ -61,23 +62,28 @@ class HostController extends Host
     public function enableOrDisable()
     {
 
+        $api_service_controller = new ApiServiceController();
+
         CSRF::validateCsrfToken();
         $host_id = trim($_POST['host_id']);
         $status = trim($_POST['status']);
         if ($this->update_host_status($host_id, $status)) {
-            message("Host status updated");
-            redirect('/hosts/manage');
+            if ($api_service_controller->hostEnableOrDisableAllRelatedAPIS($host_id, $status)) {
+                message("Host status updated. This update will affect all API services depending on this host.");
+                redirect('/hosts/manage');
+            }
         }
     }
 
 
-    public function deleteHost(){
-         CSRF::validateCsrfToken();
+    public function deleteHost()
+    {
+        CSRF::validateCsrfToken();
 
-         $host_id = trim($_POST['host_id']);
-         if($this->delete($host_id)){
-             message("Host deleted");
+        $host_id = trim($_POST['host_id']);
+        if ($this->delete($host_id)) {
+            message("Host deleted");
             redirect('/hosts/manage');
-         }
+        }
     }
 }

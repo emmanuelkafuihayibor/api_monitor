@@ -1,8 +1,8 @@
 <?php
-
 require_once(__DIR__ . '/../Services/DatabaseService.php');
 require_once(__DIR__ . '/../Controllers/HostController.php');
-require_once(__DIR__ . '/../Checkers/HostVsUrlChecker.php');
+require_once(__DIR__.'/../Checkers/HostVsUrlChecker.php');
+
 
 class ApiService extends DatabaseService
 {
@@ -19,6 +19,9 @@ class ApiService extends DatabaseService
     private $api_id;
 
     private $value_exists;
+    private $host_id;
+
+    private $new_api_service_status;
 
     public function __construct()
     {
@@ -129,11 +132,15 @@ class ApiService extends DatabaseService
 
 
 
-
         $matchedRule = matchUrlAgainstHostRules($this->url, $host_controller->getAllHosts());
+        
 
         if (empty($matchedRule)) {
             $_SESSION['errors']['url'] = 'the url you entered doesnot match any configured hosts';
+        }else{
+            $this->host_id = $matchedRule['id'];
+            $this->new_api_service_status = $matchedRule['status'];
+
         }
     }
 
@@ -152,6 +159,7 @@ class ApiService extends DatabaseService
 
 
         $data = [
+            'host_id' => $this->host_id,
             'name' => $this->name,
             'description' => $this->description,
             'url' => $this->url,
@@ -160,10 +168,11 @@ class ApiService extends DatabaseService
             'timeout_seconds' => $this->timeout_seconds,
             'warning_threshold_ms' => $this->warning_threshold_ms,
             'check_interval_seconds' => $this->check_interval_seconds,
+            'new_api_service_status' => $this->new_api_service_status,
             'value_exists' => $this->value_exists
         ];
 
-        $sql = "INSERT INTO {$this->table} (name, description, url, http_method, expected_http_code, timeout_seconds, warning_threshold_ms, check_interval_seconds, value_exists) VALUES (:name, :description, :url, :http_method, :expected_http_code, :timeout_seconds, :warning_threshold_ms, :check_interval_seconds, :value_exists)";
+        $sql = "INSERT INTO {$this->table} (host_id, name, description, url, http_method, expected_http_code, timeout_seconds, warning_threshold_ms, check_interval_seconds, enabled, value_exists) VALUES (:host_id, :name, :description, :url, :http_method, :expected_http_code, :timeout_seconds, :warning_threshold_ms, :check_interval_seconds, :new_api_service_status, :value_exists)";
         if ($this->query_engine($sql, $data)) {
             if (isset($_SESSION['errors'])) {
                 unset($_SESSION['errors']);
@@ -192,6 +201,7 @@ class ApiService extends DatabaseService
 
 
         $data = [
+            'host_id' => $this->host_id,
             'name' => $this->name,
             'description' => $this->description,
             'url' => $this->url,
@@ -204,7 +214,7 @@ class ApiService extends DatabaseService
             'value_exists' => $this->value_exists
         ];
 
-        $sql = "UPDATE {$this->table} SET name = :name , description = :description, url = :url, http_method = :http_method, expected_http_code = :expected_http_code, timeout_seconds = :timeout_seconds, warning_threshold_ms = :warning_threshold_ms, check_interval_seconds = :check_interval_seconds, value_exists =:value_exists WHERE id = :id";
+        $sql = "UPDATE {$this->table} SET host_id = :host_id, name = :name , description = :description, url = :url, http_method = :http_method, expected_http_code = :expected_http_code, timeout_seconds = :timeout_seconds, warning_threshold_ms = :warning_threshold_ms, check_interval_seconds = :check_interval_seconds, value_exists =:value_exists WHERE id = :id";
         if ($this->query_engine($sql, $data)) {
             if (isset($_SESSION['errors'])) {
                 unset($_SESSION['errors']);
@@ -224,6 +234,19 @@ class ApiService extends DatabaseService
         $sql = "UPDATE $this->table SET enabled = :status WHERE id= :id";
 
         if ($this->query_engine($sql, ['status' => $status, 'id' => $api_id])) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+
+    public function HostForceUpdateAPIStatus($host_id, $status){
+        $status = $status == 1 ? '0' : '1';
+        $sql = "UPDATE $this->table SET enabled = :status WHERE host_id= :host_id";
+
+        if ($this->query_engine($sql, ['status' => $status, 'host_id' => $host_id])) {
             return true;
         } else {
             return false;

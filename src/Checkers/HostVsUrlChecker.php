@@ -1,6 +1,4 @@
 <?php
-require_once(__DIR__.'/../Controllers/HostController.php');
-$host_controller = new HostController();
 
 /**
  * Checks whether a URL is allowed by any host rule in $data_array.
@@ -11,14 +9,13 @@ $host_controller = new HostController();
  * @return array|null             Returns the matching rule array on success, or null if disallowed
  */
 
-$data_array = $host_controller->find_all();
-
 function matchUrlAgainstHostRules(
     string $url,
     array $data_array,
     bool $allowSubdomains = true
 ): ?array {
     $url = trim($url);
+
     if ($url === '' || empty($data_array)) {
         return null;
     }
@@ -54,10 +51,10 @@ function matchUrlAgainstHostRules(
         }
 
         // 1. Check active status
-        $status = $rule['status'] ?? 0;
-        if ((int) $status !== 1 && $status !== true) {
-            continue;
-        }
+        // $status = $rule['status'] ?? 0;
+        // if ((int) $status !== 1 && $status !== true) {
+        //     continue;
+        // }
 
         // 2. Check allowed_http (HTTP | HTTPS | BOTH)
         $allowedHttp = strtoupper(trim((string) ($rule['allowed_http'] ?? 'BOTH'), " \t\n\r\0\x0B\"'"));
@@ -110,6 +107,8 @@ function matchUrlAgainstHostRules(
         }
     }
 
+
+
     return null;
 }
 
@@ -141,19 +140,4 @@ function urlAllowedByHostRules(string $url, array $data_array, bool $allowSubdom
 }
 
 
-
-
-// Using your $data_array:
-// urlAllowedByHostRules('https://mail.gmail.com/inbox', $data_array);        // true (HTTPS + subdomain of gmail.com)
-// urlAllowedByHostRules('http://gmail.com/inbox', $data_array);             // false (gmail.com requires HTTPS)
-// urlAllowedByHostRules('https://localhost:8443/test', $data_array);        // true (gmail.com rule has allow_loop_back = 1)
-
-// urlAllowedByHostRules('http://github.com/trending', $data_array);         // true (github.com allows BOTH HTTP & HTTPS)
-// urlAllowedByHostRules('http://127.0.0.1/test', $data_array);            // false (github.com & twitter.org have allow_loop_back = 0)
-
-// urlAllowedByHostRules('http://twitter.org:8080/feed', $data_array);       // true (port 8080 is in "8080, 9090")
-// urlAllowedByHostRules('http://twitter.org:3000/feed', $data_array);       // false (port 3000 is not in "8080, 9090")
-
-// Inspect which rule matched:
-// $matchedRule = matchUrlAgainstHostRules('https://twitter.org:9090/api', $data_array);
-// Returns the twitter.org rule array, or null if rejected.
+?>
