@@ -5,3 +5,4 @@ logs/notify.log
 logs/cron.log
 !logs/.noDeleteFile
 !config/.env.example
+!logs/.gitkeep
