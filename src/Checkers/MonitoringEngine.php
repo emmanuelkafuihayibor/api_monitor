@@ -4,7 +4,7 @@ require_once(__DIR__ . '/../Controllers/MonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/RealMonitoringHistoryController.php');
 require_once(__DIR__ . '/../Controllers/IncidentController.php');
 require_once(__DIR__ . '/../Core/Mailer.php');
-require_once(__DIR__.'/../../config/SecretsParser.php');
+require_once(__DIR__ . '/../../config/SecretsParser.php');
 
 
 
@@ -13,28 +13,60 @@ class MonitoringEngine
 
     public $outs_array = [];
 
+    public function __construct()
+    {
+
+
+        $logDirectory = __DIR__ . '/../../logs';
+
+        $logFiles = [
+            'cron.log',
+            'notify.log'
+        ];
+
+       
+        if (!is_dir($logDirectory)) {
+            mkdir($logDirectory, 0777, true);
+        }
+
+       
+        foreach ($logFiles as $file) {
+
+            $filePath = $logDirectory . '/' . $file;
+
+            if (!file_exists($filePath)) {
+                touch($filePath);
+            }
+
+            chmod($filePath, 0777);
+
+           
+        }
+
+    }
+
     public function test_mailer()
     {
         $parser = new SecretsParser();
         $mail_dets = $parser->get_mailer_secrets();
-      
-         $data = [
-          'main_receiver' => $mail_dets['MAIL_USER'],
-          'cc_receiver' => $mail_dets['MAIL_USER'],
-          'service_name' => 'TESTING MAIL SERVICE',
-          'service_url' => '',
-          'response_time_ms' => '',
-          'http_code' => '',
-          'checked_at' => '',
-          'dashboard_url' => DASHBOARD_URL
 
-     ];
-        
-     if($this->NotifyServiceUp($data)){
-        echo "Test email sent successfully";
-     }else{
-        echo "Failed to send test email";
-     }
+        $data = [
+            'main_receiver' => $mail_dets['MAIL_USER'],
+            'cc_receiver' => $mail_dets['MAIL_USER'],
+            'service_name' => 'TESTING MAIL SERVICE',
+            'service_url' => '',
+            'response_time_ms' => '',
+            'http_code' => '',
+            'checked_at' => '',
+            'dashboard_url' => DASHBOARD_URL
+
+        ];
+
+        if ($this->NotifyServiceUp($data)) {
+            echo "Test email sent successfully";
+        } else {
+            echo "Failed to send test email";
+        }
     }
 
     public function runEngine()
@@ -172,8 +204,8 @@ class MonitoringEngine
 
         // Support either naming convention from your form / DB rows
         $expectedCode = (int) ($service['expected_http_code'] ?? $service['expected_code'] ?? 200);
-        $timeoutSeconds = max(1, (int) ($service['timeout_seconds'] ?? $service['timeout'] ?? 30));
-        $warningThresholdMs = max(1, (int) ($service['warning_threshold_ms'] ?? $service['warning_threshold'] ?? 500));
+        $timeoutSeconds = max(1, (int) ($service['timeout_seconds'] ?? $service['timeout_seconds'] ?? 30));
+        $warningThresholdMs = max(1, (int) ($service['warning_threshold_ms'] ?? $service['warning_threshold_ms'] ?? 500));
 
         $startTime = microtime(true);
 
@@ -403,9 +435,9 @@ class MonitoringEngine
             'dashboard_url' => $data['dashboard_url']
         ]);
 
-        if($mailer->send()){
+        if ($mailer->send()) {
             return true;
-        }else{
+        } else {
             return false;
         }
     }
@@ -432,9 +464,9 @@ class MonitoringEngine
             'dashboard_url' => $data['dashboard_url']
         ]);
 
-         if($mailer->send()){
+        if ($mailer->send()) {
             return true;
-        }else{
+        } else {
             return false;
         }
     }

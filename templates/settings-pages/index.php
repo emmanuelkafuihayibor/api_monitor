@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../src/Controllers/HostController.php');
+require_once(__DIR__.'/../../src/Controllers/ConfigManagerController.php');
 $host_controller = new HostController();
 ?>
 
@@ -9,6 +10,12 @@ $host_controller = new HostController();
 
 $all_hosts = $host_controller->getAllHosts();
 // print_r($all_hosts);
+
+
+$history_config = ConfigManagerController::monitoringConfig();
+$cron_config = ConfigManagerController::cronConfig();
+// print_r($history_config);
+
 
 ?>
 
@@ -178,65 +185,234 @@ $all_hosts = $host_controller->getAllHosts();
             <h1 class="h4 page-title mb-1">Settings</h1>
             <p class="text-muted small mb-0">Manage your account and system settings here</p>
         </div>
-        
+
     </div>
 
     <div class="row">
 
-    <div class="col-sm-6">
-        <div class="card shadow-lg">
-            <div class="card-header">Change Username</div>
+        <div class="card">
+            <div class="card-header">Administrator Settings</div>
             <div class="card-body">
-                <form action="/process/change-username" method="POST">
-                    <div class="form-group">
-                        <label for="">Username</label>
-                        <input type="text" name="username" class="form-control">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Change Username</div>
+                            <div class="card-body">
+                                <form action="/process/change-username" method="POST">
+                                    <div class="form-group">
+                                        <label for="">Username</label>
+                                        <input type="text" name="username" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-2">
+                                        <label for="">Confirm Password</label>
+                                        <input type="password" name="password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="change_username" class="btn btn-primary" value="change username">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group mt-2">
-                        <label for="">Confirm Password</label>
-                        <input type="password" name="password" class="form-control">
-                    </div>
 
-                    <div class="form-group mt-3">
-                        <input type="submit" name="change_username" class="btn btn-primary" value="change username">
+                    <div class="col-sm-6">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Change Password</div>
+                            <div class="card-body">
+                                <form action="/process/change-password" method="POST">
+                                    <div class="form-group">
+                                        <label for="">Old Password</label>
+                                        <input type="password" name="password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-2">
+                                        <label for="">Confirm Password</label>
+                                        <input type="password" name="new_password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-2">
+                                        <label for="">Confirm New Password</label>
+                                        <input type="password" name="confirm_new_password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="change_username" class="btn btn-primary" value="change password">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
-    </div>
 
 
-    <div class="col-sm-6">
-        <div class="card shadow-lg">
-            <div class="card-header">Change Password</div>
+
+
+        <div class="card mt-5">
+            <div class="card-header">Monitoring History Management</div>
             <div class="card-body">
-                <form action="/process/change-password" method="POST">
-                    <div class="form-group">
-                        <label for="">Old Password</label>
-                        <input type="password" name="password" class="form-control">
+                <div class="row">
+                    <div class="col-sm-6 mt-3">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Monitoring History Configuration</div>
+                            <div class="card-body">
+                                <form action="/process/save-monitoring-config" method="POST">
+
+                                    <?= CSRF::csrfField() ?>
+
+                                    <div class="form-group mt-2">
+
+                                        <table class="table table-stripped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Config</th>
+                                                    <th>Value</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+
+
+
+                                                <tr>
+                                                    <td>Clear histories older than </td>
+                                                    <td><select name="days" id="" class="form-control">
+                                                            <option <?= $history_config['days'] == '1' ? 'selected' : '' ?> value="1">1 day</option>
+                                                            <option <?= $history_config['days'] == '7' ? 'selected' : '' ?> value="7">7 days</option>
+                                                            <option <?= $history_config['days'] == '30' ? 'selected' : '' ?> value="30">30 days</option>
+                                                            <option <?= $history_config['days'] == '60' ? 'selected' : '' ?> value="60">60 days</option>
+                                                            <option <?= $history_config['days'] == '90' ? 'selected' : '' ?> value="90">90 days (system defaut)</option>
+                                                        </select></td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="save" class="btn btn-success" value="save">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group mt-2">
-                        <label for="">Confirm Password</label>
-                        <input type="password" name="new_password" class="form-control">
-                    </div>
 
-                    <div class="form-group mt-2">
-                        <label for="">Confirm New Password</label>
-                        <input type="password" name="confirm_new_password" class="form-control">
-                    </div>
+                    <div class="col-sm-6 mt-3">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Clear Monitoring History</div>
+                            <div class="card-body">
+                                <form action="/process/clear-monitoring-history" method="POST">
 
-                    <div class="form-group mt-3">
-                        <input type="submit" name="change_username" class="btn btn-primary" value="change password">
+                                <?= CSRF::csrfField() ?>
+
+                                    <div class="alert alert-danger">
+                                        <strong>Clear All Monitoring Histories</strong>
+                                    </div>
+
+                                    <div class="form-group mt-2">
+                                        <label for="">Confirm Password</label>
+                                        <input type="password" name="password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="clear" class="btn btn-danger" value="clear history">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
-    </div>
 
 
-    
+
+
+        <div class="card mt-5">
+            <div class="card-header">Cron Job Management</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6 mt-3">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Cron Job Configuration</div>
+                            <div class="card-body">
+                                <form action="/process/save-cron-config" method="POST">
+
+                                <?= CSRF::csrfField() ?>
+
+
+                                    <div class="form-group mt-2">
+
+                                        <table class="table table-stripped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Config</th>
+                                                    <th>Value</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+
+
+
+                                                <tr>
+                                                    <td>Clear cron logs older than </td>
+                                                    <td><select name="days" id="" class="form-control">
+                                                          <option <?= $cron_config['days'] == '1' ? 'selected' : '' ?> value="1">1 day</option>
+                                                            <option <?= $cron_config['days'] == '7' ? 'selected' : '' ?> value="7">7 days</option>
+                                                            <option <?= $cron_config['days'] == '30' ? 'selected' : '' ?> value="30">30 days</option>
+                                                            <option <?= $cron_config['days'] == '60' ? 'selected' : '' ?> value="60">60 days</option>
+                                                            <option <?= $cron_config['days'] == '90' ? 'selected' : '' ?> value="90">90 days (system defaut)</option>
+                                                       </select>
+                                                        </td>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="save" class="btn btn-success" value="save">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-sm-6 mt-3">
+                        <div class="card shadow-lg">
+                            <div class="card-header">Clear Cron Log</div>
+                            <div class="card-body">
+                                <form action="/process/clear-cron-log" method="POST">
+
+
+                                    <?= CSRF::csrfField() ?>
+
+                                    <div class="alert alert-danger">
+                                        <strong>Clear All Cron Logs</strong>
+                                    </div>
+
+                                    <div class="form-group mt-2">
+                                        <label for="">Confirm Password</label>
+                                        <input type="password" name="password" class="form-control">
+                                    </div>
+
+                                    <div class="form-group mt-3">
+                                        <input type="submit" name="clear" class="btn btn-danger" value="clear cron log">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
 
 
     </div>

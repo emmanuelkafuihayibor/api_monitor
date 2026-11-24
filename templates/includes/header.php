@@ -16,7 +16,7 @@
 
   <script src="../../../assets/datatable-v3.1.5/datatables.min.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../../../assets/chartjs-v4.6.2/chartjs.js"></script>
 </head>
 
 <body>

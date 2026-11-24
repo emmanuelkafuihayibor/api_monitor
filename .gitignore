@@ -1,5 +1,7 @@
 config/.env
 config/.env
 config/.env.*
-logs/*
+logs/notify.log
+logs/cron.log
+!logs/.noDeleteFile
 !config/.env.example

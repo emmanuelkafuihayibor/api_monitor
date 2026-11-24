@@ -179,3 +179,66 @@ $router->post('/process/change-cc-receivers', function () {
 
     $controller->changeCCReceiver();
 });
+
+
+
+$router->post('/process/save-monitoring-config', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ConfigManagerController.php';
+
+    $controller = new ConfigManagerController();
+
+    $controller->updateMonitoringConfig();
+});
+
+
+$router->post('/process/save-monitoring-config', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ConfigManagerController.php';
+
+    $controller = new ConfigManagerController();
+
+    $controller->updateMonitoringConfig();
+});
+
+
+
+$router->post('/process/clear-monitoring-history', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ConfigManagerController.php';
+
+    $controller = new ConfigManagerController();
+
+    $controller->clearAllMonitoringHistory();
+});
+
+
+$router->post('/process/save-cron-config', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ConfigManagerController.php';
+
+    $controller = new ConfigManagerController();
+
+    $controller->updateCronConfig();
+});
+
+
+
+$router->post('/process/clear-cron-log', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/ConfigManagerController.php';
+
+    $controller = new ConfigManagerController();
+
+    $controller->clearAllCronLog();
+});

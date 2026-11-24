@@ -114,7 +114,7 @@
                 </li>
 
                  <li class="nav-item">
-                    <a class="nav-link <?= $currentPath === '/logs' ? 'active' : '' ?>" href="/logs">Logs</a>
+                    <a class="nav-link <?= $currentPath === '/logs' ? 'active' : '' ?>" href="/logs">Cron Logs</a>
                 </li>
 
                  <li class="nav-item">
