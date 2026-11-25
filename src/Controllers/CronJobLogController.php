@@ -72,7 +72,9 @@ class CronJobLogController extends CronJobLog
         }
 
 
-        $reliability = round(($online/ $total_checks) * 100);
+        if($total_checks != 0){
+          $reliability = round(($online/ $total_checks) * 100);
+        }
 
 
         return [

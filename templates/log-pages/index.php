@@ -305,7 +305,7 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
                                     <td> <?= $rec['average_response_time'] ?> </td>
                                     <td> 
                                       <div class="progress">
-                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="<?= $rec['online'] ?>" aria-valuemin="0" aria-valuemax="<?= $rec['checks'] ?>" style="width: 75%; background-color:<?= $rec['reliability'] >= 80 ? 'green' : ($rec['reliability'] >= 50 ? '#cda508' : 'red') ?>;"> <span bg-light><?= $rec['reliability'] .'%' ?></span> </div>
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="<?= $rec['online'] ?>" aria-valuemin="0" aria-valuemax="<?= $rec['checks'] ?>" style="width: <?= $rec['reliability'] ?>%; background-color:<?= $rec['reliability'] >= 80 ? 'green' : ($rec['reliability'] >= 50 ? '#cda508' : 'red') ?>;"> <span bg-light><?= $rec['reliability'] .'%' ?></span> </div>
                                       </div>
                                     </td>
                                 </tr>

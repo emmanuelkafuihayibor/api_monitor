@@ -36,12 +36,12 @@ public function addHistory($history_record){
 }
 
 
-public function loadHistory(){
-    $this->setApiServiceId($_POST['api_service_id']);
-    if($this->load_monitoring_history()){
-        redirect('/monitoring-history');
-    }
-}
+// public function loadHistory(){
+//     $this->setApiServiceId($_POST['api_service_id']);
+//     if($this->load_monitoring_history()){
+//         redirect('/monitoring-history');
+//     }
+// }
 
 
 

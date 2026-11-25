@@ -339,8 +339,10 @@ Change the paths if your installation directory is different.
 
 2. Inside crontab add the following at the end of the file.
 ```bash
-* * * * * /usr/bin/php /PATH-TO-YOUR-PROJECT/api_monitor/cmd/run_service_checker.php >> /PATH-TO-YOUR-PROJECT/api_monitor/logs/cron.log 2>&1
-* * * * * /usr/bin/php /PATH-TO-YOUR-PROJECT/api_monitor/cmd/run_notify.php >> /PATH-TO-YOUR-PROJECT/api_monitor/logs/notify.log 2>&1
+
+* * * * * /usr/bin/php /PATH-TO-YOUR-PROJECT/api_monitor/cmd/run_service_checker.php
+* * * * * /usr/bin/php /PATH-TO-YOUR-PROJECT/api_monitor/cmd/run_notify.php
+* * * * * /usr/bin/php /PATH-TO-YOUR-PROJECT/api_monitor/cmd/run_clear_logs.php
 ```
 ## 8. Access the Application
 
