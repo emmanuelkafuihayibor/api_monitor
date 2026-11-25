@@ -13,37 +13,7 @@ class MonitoringEngine
 
     public $outs_array = [];
 
-    public function __construct()
-    {
-
-
-        $logDirectory = __DIR__ . '/../../logs';
-
-        $logFiles = [
-            'cron.log',
-            'notify.log'
-        ];
-
-       
-        if (!is_dir($logDirectory)) {
-            mkdir($logDirectory, 0777, true);
-        }
-
-       
-        foreach ($logFiles as $file) {
-
-            $filePath = $logDirectory . '/' . $file;
-
-            if (!file_exists($filePath)) {
-                touch($filePath);
-            }
-
-            chmod($filePath, 0777);
-
-           
-        }
-
-    }
+    
 
     public function test_mailer()
     {
@@ -470,4 +440,10 @@ class MonitoringEngine
             return false;
         }
     }
+
+
+
+
+
+
 }
