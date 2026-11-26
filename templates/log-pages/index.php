@@ -1,9 +1,7 @@
 <?php
- require_once(__DIR__ . '/../includes/header.php');
  require_once(__DIR__.'/../../src/Controllers/CronJobLogController.php');
  require_once(__DIR__.'/../../src/Controllers/ApiServiceController.php');
-?>
-<?php 
+
 $cron_job_log_controller = new CronJobLogController();
 $api_service_controller = new ApiServiceController();
 
@@ -12,13 +10,12 @@ $all_totals = $cron_job_log_controller->get_all_totals();
 $average_run_time = $cron_job_log_controller->get_average_run_time();
 
 $all_api_services = $api_service_controller->find_all();
-// print_r($all_totals);
-// die();
 
 $chart['labels'] = ['ONLINE', 'SLOW', 'FAILED'];
 $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_totals['total_failed']];
 ?>
 
+<?php  require_once(__DIR__ . '/../includes/header.php'); ?>
 
 <style>
     body {
@@ -49,21 +46,8 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
         overflow: hidden;
     }
 
-    .btn-add-service {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border-radius: 10px;
-        padding: 0.58rem 1.1rem;
-        font-size: 0.875rem;
-        font-weight: 600;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
+   
 
-    .btn-add-service:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.22);
-    }
 
     #service-status-table thead th {
         font-size: 0.72rem;
@@ -88,20 +72,7 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
         background-color: #f8fafc;
     }
 
-    .endpoint-url {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.78rem;
-        color: #0f172a;
-        background-color: #f1f5f9;
-        padding: 0.18rem 0.45rem;
-        border-radius: 6px;
-        display: inline-block;
-        max-width: 170px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        vertical-align: middle;
-    }
+    
 
     .desc-cell {
         max-width: 170px;
@@ -119,16 +90,7 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
         display: inline-block;
     }
 
-    .method-get {
-        background-color: rgba(13, 110, 253, 0.1);
-        color: #198754
-    }
-
-    .method-head {
-        background-color: rgba(100, 116, 139, 0.14);
-        color: #0d6efd;
-    }
-
+    
     .code-pill {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.78rem;
@@ -178,7 +140,9 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
 </style>
 
 
-<div class="row container mb-5 mt-3" style="margin-left:200px;">
+
+
+<div class="container mb-5 mt-3">
 
   <!-- Top Header & Primary CTA -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -483,21 +447,7 @@ $chart['data'] = [$all_totals['total_online'], $all_totals['total_slow'], $all_t
     </div>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 </div>
-
 
 
 
