@@ -915,7 +915,7 @@ if (!isset($_SESSION['load_range'])) {
                         <li class="metric-row"><span class="metric-key">Avg. Response</span><span class="metric-val">${escapeHTML(service.average_response_time)} ms</span></li>
                         <li class="metric-row"><span class="metric-key">Availability</span><span class="metric-val">${escapeHTML(service.availability_percentage)}%</span></li>
                         <li class="metric-row"><span class="metric-key">Recent Result</span><span class="metric-val"><code class="metric-code">${escapeHTML(service.recent_result)}</code></span></li>
-                        <li class="metric-row"><span class="metric-key">SSL</span><span class="metric-val"><code class="metric-code bg-${service.ssl_rem_days >= 15 ? 'success' : (service.ssl_rem_days >= 7 ? 'warning':(service.ssl_rem_days >= 1 ? 'danger' : 'secondary'))} text-light">${escapeHTML(service.ssl_rem_days == null ? '' : service.ssl_rem_days == 0 ? 'Expired' : service.ssl_rem_days + ' day (s)')}</code></span></li>
+                        <li class="metric-row"><span class="metric-key">SSL Expiry</span><span class="metric-val"><code class="metric-code bg-${service.ssl_rem_days >= 15 ? 'success' : (service.ssl_rem_days >= 7 ? 'warning':(service.ssl_rem_days >= 1 ? 'danger' : 'secondary'))} text-light">${escapeHTML(service.ssl_rem_days == null ? '' : service.ssl_rem_days == 0 ? 'Expired' : service.ssl_rem_days + ' day (s)')}</code></span></li>
 
                     </ul></div>
                     <div class="service-card-footer">

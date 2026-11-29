@@ -19,3 +19,9 @@ Access the installation instruction [docs/installation.md](docs/installation.md)
 ## Technical Documentation
 Access the installation instruction [docs/technical.md](docs/technical.md)
 
+
+## User Guide
+Access the user guide [docs/user-guide.pdf](docs/user-guide.pdf)
+
+## Pictures
+View screen shots here [pics/](pics/)

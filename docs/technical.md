@@ -65,8 +65,8 @@ api_monitor/
 │   ├── includes/
 │   ├── auth/
 │   └── ...
-├── tests/
-│   └── run.php
+|
+│   
 └── docs/
     └── README.md
 ```
