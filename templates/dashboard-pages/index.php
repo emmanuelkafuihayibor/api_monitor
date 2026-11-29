@@ -1,10 +1,14 @@
-<?php require_once(__DIR__ . '/../../src/Controllers/ApiServiceController.php'); ?>
+<?php
+require_once(__DIR__ . '/../../src/Controllers/ApiServiceController.php');
+require_once(__DIR__ . '/../../src/Controllers/RealMonitoringHistoryController.php');
+?>
 
 
 
 <?php
 
 $api_service_controller = new ApiServiceController();
+$real_monitoring_history_controller = new RealMonitoringHistoryController();
 
 $all_service_dash_stats = $api_service_controller->all_api_services();
 
@@ -15,6 +19,23 @@ $failed = $all_service_dash_stats['failed'];
 $slow = $all_service_dash_stats['slow'];
 
 $unknown = $all_service_dash_stats['unknown'];
+
+
+
+
+
+$all_api_services = $api_service_controller->find_all();
+
+
+if (!isset($_SESSION['load_availability_range'])) {
+    $_SESSION['load_availability_range'] = 1;
+}
+
+if (!isset($_SESSION['load_range'])) {
+    $_SESSION['load_range'] = 1;
+}
+
+
 
 ?>
 
@@ -342,6 +363,11 @@ $unknown = $all_service_dash_stats['unknown'];
 
         </div>
 
+
+        <div>
+            <a href="/view-public-status" class="btn btn-primary"><i class="bi bi-chart"></i> switch to full screen dashboard</a>
+        </div>
+
     </div>
 
 
@@ -498,6 +524,8 @@ $unknown = $all_service_dash_stats['unknown'];
                             <li class="metric-row"><span class="metric-key">Avg. Response</span><span class="metric-val"><?= htmlspecialchars((string)($an_api_service['average_response_time'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?> ms</span></li>
                             <li class="metric-row"><span class="metric-key">Availability</span><span class="metric-val"><?= htmlspecialchars((string)($an_api_service['availability_percentage'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?>%</span></li>
                             <li class="metric-row"><span class="metric-key">Recent Result</span><span class="metric-val"><code class="metric-code"><?= htmlspecialchars((string)($an_api_service['recent_result'] ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></code></span></li>
+                            <li class="metric-row"><span class="metric-key">SSL Expiry</span><span class="metric-val"><code class="metric-code <?php if($an_api_service['ssl_rem_days'] != null){ ?> bg-<?= $an_api_service['ssl_rem_days'] >= 15 ? 'success' : ($an_api_service['ssl_rem_days'] >= 7 ? 'warning' : ($an_api_service['ssl_rem_days'] >= 1 ? 'danger' : 'secondary')) ?>  <?php }else{ echo 'secondary'; } ?> text-light"><?= htmlspecialchars( $an_api_service['ssl_rem_days'] == 0 ? 'Expired' : (string)($an_api_service['ssl_rem_days'] . ' day(s)' ?? 'N/A'), ENT_QUOTES, 'UTF-8') ?></code></span></li>
+
                         </ul>
                     </div>
                     <div class="service-card-footer">
@@ -518,6 +546,332 @@ $unknown = $all_service_dash_stats['unknown'];
         <?php endforeach; ?>
     </div>
 
+
+
+    <div class="row mt-3">
+        <div class="card shadow-lg">
+
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                <span style="font-weight:700;color:#0f172a;">
+                    API Service Availability
+                </span>
+
+                <div style="display:inline-flex;gap:6px;">
+
+
+
+                    <form action="/process/dashboard/availability-duration" method="POST">
+
+                        <button type="submit"
+                            name="load_availability_range"
+                            value="1"
+                            style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_availability_range'] == '1' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_availability_range'] == '1' ? '#0d6efd' : '#cbd5e1' ?>;border:1px solid <?= $_SESSION['load_availability_range'] == '1' ? '#0d6efd' : '#cbd5e1' ?>;border-radius:8px;cursor:pointer;">
+                            24 hours
+                        </button>
+
+                        <button type="submit"
+                            name="load_availability_range"
+                            value="7"
+                            style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_availability_range'] == '7' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_availability_range'] == '7' ? '#0d6efd' : '#cbd5e1' ?>;border:1px solid <?= $_SESSION['load_availability_range'] == '7' ? '#0d6efd' : '#cbd5e1' ?>;border-radius:8px;cursor:pointer;">
+                            7 days
+                        </button>
+
+                        <button type="submit"
+                            name="load_availability_range"
+                            value="30"
+                            style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_availability_range'] == '30' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_availability_range'] == '30' ? '#0d6efd' : '#cbd5e1' ?>;border:1px solid <?= $_SESSION['load_availability_range'] == '30' ? '#0d6efd' : '#cbd5e1' ?>;border-radius:8px;cursor:pointer;">
+                            30 days
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <?php foreach ($all_api_services as $key => $an_api_service): ?>
+
+                        <?php
+                        $all_responses_of_api = $real_monitoring_history_controller->getAvailabilityData(
+                            $an_api_service['id']
+                        );
+
+                        $chart_labels = $all_responses_of_api['label'] ?? [];
+                        $chart_values = $all_responses_of_api['data'] ?? [];
+
+                        $chart_labels = is_array($chart_labels) ? $chart_labels : [];
+                        $chart_values = is_array($chart_values) ? $chart_values : [];
+
+                        $chart_id = 'availabilityChart' . $an_api_service['id'];
+                        ?>
+
+                        <div class="col-sm-12 col-md-6 col-lg-4 mt-3">
+
+                            <div class="card h-100">
+
+                                <div class="card-header fw-bold">
+                                    <?= ($key + 1) . '. ' . htmlspecialchars($an_api_service['name']) ?>
+                                </div>
+
+                                <div class="card-body">
+
+                                    <div style="height:300px;position:relative;">
+
+                                        <canvas id="<?= htmlspecialchars($chart_id) ?>"></canvas>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <script>
+                            (() => {
+
+                                const chartLabels = <?= json_encode(
+                                                        $chart_labels,
+                                                        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+                                                    ) ?>;
+
+                                const chartValues = <?= json_encode(
+                                                        $chart_values,
+                                                        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+                                                    ) ?>;
+
+                                const ctx = document.getElementById(
+                                    <?= json_encode($chart_id) ?>
+                                );
+
+                                if (!ctx) return;
+
+                                new Chart(ctx, {
+
+                                    type: 'bar',
+
+                                    data: {
+                                        labels: chartLabels,
+
+                                        datasets: [{
+                                            label: 'Availability (%)',
+                                            data: chartValues,
+
+                                            backgroundColor: function(context) {
+
+                                                const value = context.raw;
+
+                                                if (value >= 80) {
+                                                    return '#22c55e'; // Green
+                                                }
+
+                                                if (value >= 51) {
+                                                    return '#f59e0b'; // Amber/Yellow
+                                                }
+
+                                                return '#ef4444'; // Red
+                                            },
+
+                                            borderColor: function(context) {
+
+                                                const value = context.raw;
+
+                                                if (value >= 80) {
+                                                    return '#16a34a';
+                                                }
+
+                                                if (value >= 51) {
+                                                    return '#d97706';
+                                                }
+
+                                                return '#dc2626';
+                                            },
+
+                                            borderWidth: 1,
+
+                                            borderRadius: 5,
+
+                                            barPercentage: 0.8,
+                                            categoryPercentage: 0.8
+                                        }]
+                                    },
+
+                                    options: {
+
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+
+                                        interaction: {
+                                            intersect: false,
+                                            mode: 'index'
+                                        },
+
+                                        plugins: {
+
+                                            legend: {
+                                                display: false
+                                            },
+
+                                            tooltip: {
+                                                callbacks: {
+                                                    label: function(context) {
+                                                        return 'Availability: ' + context.raw + '%';
+                                                    }
+                                                }
+                                            }
+                                        },
+
+                                        scales: {
+
+                                            x: {
+                                                ticks: {
+                                                    maxTicksLimit: 8
+                                                }
+                                            },
+
+                                            y: {
+
+                                                beginAtZero: true,
+                                                max: 100,
+
+                                                ticks: {
+                                                    callback: function(value) {
+                                                        return value + '%';
+                                                    }
+                                                },
+
+                                                title: {
+                                                    display: true,
+                                                    text: 'Availability (%)'
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                            })();
+                        </script>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="row mt-3">
+        <div class="card shadow-lg">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span style="font-weight:700;color:#0f172a;">API Service Response Time</span>
+
+                <div style="display:inline-flex;gap:6px;">
+                    <form action="/process/dashboard/duration" method="POST">
+                        <button type="submit" name="load_response_time_range" value="1" style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_range'] == '1' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_range'] == '1' ? '#0d6efd' : ' #cbd5e1' ?>;border:1px solid <?= $_SESSION['load_range'] == '1' ? ' #0d6efd' : ' #cbd5e1' ?>;border-radius:8px;cursor:pointer;">24 hours</button>
+                        <button type="submit" name="load_response_time_range" value="7" style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_range'] == '7' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_range'] == '7' ? ' #0d6efd' : ' #cbd5e1' ?>;border:1px solid <?= $_SESSION['load_range'] == '1' ? ' #0d6efd' : ' #cbd5e1' ?>;border-radius:8px;cursor:pointer;">7 days</button>
+                        <button type="submit" name="load_response_time_range" value="30" style="padding:6px 14px;font-size:13px;font-weight:600;color:<?= $_SESSION['load_range'] == '30' ? 'white' : 'black' ?>;background:<?= $_SESSION['load_range'] == '30' ? ' #0d6efd' : ' #cbd5e1' ?>;border:1px solid <?= $_SESSION['load_range'] == '1' ? ' #0d6efd' : ' #cbd5e1' ?>;border-radius:8px;cursor:pointer;">30 days</button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+                    <?php foreach ($all_api_services as $key => $an_api_service): ?>
+
+                        <?php
+                        $all_responses_of_api = $real_monitoring_history_controller->getResponseTimesData($an_api_service['id']);
+
+
+                        $chartData['labels'] = $all_responses_of_api['label'];
+                        $chartData['data'] = $all_responses_of_api['data'];
+                        ?>
+
+
+                        <div class="col-sm-4 mt-3">
+                            <div class="card">
+                                <div class="card-header"><?= $key + 1 . '. '; ?><?= $an_api_service['name'] ?></div>
+                                <div class="card-body">
+                                    <!-- chart body starts here -->
+                                    <div class="card-body" style="height: 450px;">
+                                        <canvas id="responseTimeChart<?= $an_api_service['id'] ?>"></canvas>
+                                    </div>
+                                    <!-- chart body ends here -->
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Chartjs starts here -->
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+
+                                const chartLabels = <?= json_encode($chartData['labels']) ?>;
+                                const chartData = <?= json_encode($chartData['data']) ?>;
+
+                                const ctx = document.getElementById('responseTimeChart<?= $an_api_service['id'] ?>');
+
+                                new Chart(ctx, {
+                                    type: 'line',
+
+                                    data: {
+                                        labels: chartLabels,
+
+                                        datasets: [{
+                                            label: 'Response Time (ms)',
+                                            data: chartData,
+                                            borderColor: '#4F46E5',
+                                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                            borderWidth: 2,
+                                            pointRadius: 3,
+                                            fill: true,
+                                            tension: 0.3
+                                        }]
+                                    },
+
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+
+                                        scales: {
+                                            y: {
+                                                beginAtZero: true,
+                                                title: {
+                                                    display: true,
+                                                    text: 'Response Time (ms)'
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                            });
+                        </script>
+
+                        <!-- Chartjs ends here -->
+
+
+
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+
 </div>
 
 
@@ -525,7 +879,6 @@ $unknown = $all_service_dash_stats['unknown'];
 <script>
     (() => {
         'use strict';
-        // Change this URL if the application is installed in a subdirectory.
         const dashboardEndpoint = '/ajax/dashboard-stats.php';
         const servicesContainer = document.getElementById('services-container');
         const refreshInterval = 30000;
@@ -546,7 +899,7 @@ $unknown = $all_service_dash_stats['unknown'];
 
         function renderService(service, index) {
             const statusClass = String(service.status_class ?? 'secondary').replace(/[^a-zA-Z0-9_-]/g, '');
-                        const color = String(service.status_color ?? 'secondary').replace(/[^a-zA-Z0-9_-]/g, '');
+            const color = String(service.status_color ?? 'secondary').replace(/[^a-zA-Z0-9_-]/g, '');
 
             // const color = /^#[0-9a-fA-F]{3,8}$/.test(service.status_color ?? '') ? service.status_color : '#0d6efd';
             return `
@@ -562,6 +915,8 @@ $unknown = $all_service_dash_stats['unknown'];
                         <li class="metric-row"><span class="metric-key">Avg. Response</span><span class="metric-val">${escapeHTML(service.average_response_time)} ms</span></li>
                         <li class="metric-row"><span class="metric-key">Availability</span><span class="metric-val">${escapeHTML(service.availability_percentage)}%</span></li>
                         <li class="metric-row"><span class="metric-key">Recent Result</span><span class="metric-val"><code class="metric-code">${escapeHTML(service.recent_result)}</code></span></li>
+                        <li class="metric-row"><span class="metric-key">SSL</span><span class="metric-val"><code class="metric-code bg-${service.ssl_rem_days >= 15 ? 'success' : (service.ssl_rem_days >= 7 ? 'warning':(service.ssl_rem_days >= 1 ? 'danger' : 'secondary'))} text-light">${escapeHTML(service.ssl_rem_days == null ? '' : service.ssl_rem_days == 0 ? 'Expired' : service.ssl_rem_days + ' day (s)')}</code></span></li>
+
                     </ul></div>
                     <div class="service-card-footer">
                     <form action="/process/load-history" method="POST">

@@ -13,7 +13,7 @@ class MonitoringEngine
 
     public $outs_array = [];
 
-    
+
 
     public function test_mailer()
     {
@@ -138,7 +138,7 @@ class MonitoringEngine
     /**
      * Normalizes and validates a service URL before passing it to cURL.
      */
-    private function normalizeUrl(string $rawUrl): ?string
+    private function normalizeUrl(string $rawUrl): ?array
     {
         // Strip outer whitespace, control characters, and accidental surrounding quotes
         $url = trim($rawUrl, " \t\n\r\0\x0B\"'");
@@ -161,8 +161,18 @@ class MonitoringEngine
             return null;
         }
 
-        return $url;
+        return ['url' => $url, 'scheme' => $scheme];
     }
+
+
+    public function checkDateProximity(string $date){
+    $targetDate = new DateTime($date);
+    $now = new DateTime();
+
+    $diff = $now->diff($targetDate);
+    $days = (int) $diff->format('%r%a');
+    return $days;
+}
 
     /**
      * Executes a health check against a configured API service using PHP cURL.
@@ -179,7 +189,8 @@ class MonitoringEngine
 
         $startTime = microtime(true);
 
-        $url = $this->normalizeUrl($rawUrl);
+        $url_normalization = $this->normalizeUrl($rawUrl);
+        $url = $url_normalization['url'];
         if ($url === null) {
             return [
                 'api_service_name' => $service['name'],
@@ -189,7 +200,8 @@ class MonitoringEngine
                 'response_time_ms' => 0.0,
                 'message'          => "Malformed or invalid service URL: \"{$rawUrl}\"",
                 'response_body' => "",
-                'value_exists' => ""
+                'value_exists' => "",
+                'ssl_rem_days' => ""
             ];
         }
 
@@ -203,7 +215,8 @@ class MonitoringEngine
                 'response_time_ms' => 0.0,
                 'message'          => 'Unsupported HTTP method: ' . $method,
                 'response_body' => "",
-                'value_exists' => ""
+                'value_exists' => "",
+                'ssl_rem_days' => ""
             ];
         }
 
@@ -219,7 +232,8 @@ class MonitoringEngine
                     'response_time_ms' => 0.0,
                     'message'          => 'URL blocked by host allowlist rules.',
                     'response_body' => "",
-                    'value_exists' => ""
+                    'value_exists' => "",
+                    'ssl_rem_days' => ""
                 ];
             }
         }
@@ -235,7 +249,8 @@ class MonitoringEngine
                 'response_time_ms' => 0.0,
                 'message'          => 'Failed to initialize cURL.',
                 'response_body' => "",
-                'value_exists' => ""
+                'value_exists' => "",
+                'ssl_rem_days' => ""
             ];
         }
 
@@ -249,6 +264,7 @@ class MonitoringEngine
             CURLOPT_USERAGENT      => 'API-Monitor/1.0',
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_CERTINFO => true
         ];
 
         if ($method === 'HEAD') {
@@ -265,9 +281,23 @@ class MonitoringEngine
         $curlError = curl_error($ch);
         $httpCode = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $totalTimeUs = curl_getinfo($ch, CURLINFO_TOTAL_TIME_T);
+        $certInfo = curl_getinfo($ch, CURLINFO_CERTINFO);
         $found_check_value_exists = "";
 
         curl_close($ch);
+
+        // check for ssl information starts here
+        $scheme = $url_normalization['scheme'];
+        $ssl_days_rem = "";
+
+        if ($scheme == 'https' AND isset($certInfo[0]['Expire date'])) {
+            // print_r();
+            $ssl_days_rem = $this->checkDateProximity($certInfo[0]['Expire date']);
+            // print_r($ssl_days_rem); 
+            // die();
+        }
+
+        // check for ssl information ends here
 
 
         // check if a particular field exist in response starts here
@@ -294,7 +324,8 @@ class MonitoringEngine
                 'response_time_ms' => $responseTimeMs,
                 'message'          => "cURL error ({$curlErrno}): {$curlError} [URL: {$url}]",
                 'response_body' => $responseBody,
-                'value_exists' => $found_check_value_exists
+                'value_exists' => $found_check_value_exists,
+                'ssl_rem_days' => $ssl_days_rem
             ];
         }
 
@@ -308,7 +339,8 @@ class MonitoringEngine
                 'response_time_ms' => $responseTimeMs,
                 'message'          => "Expected HTTP {$expectedCode}, got {$httpCode}.",
                 'response_body' => $responseBody,
-                'value_exists' => $found_check_value_exists
+                'value_exists' => $found_check_value_exists,
+                'ssl_rem_days' => $ssl_days_rem
             ];
         }
 
@@ -322,7 +354,8 @@ class MonitoringEngine
                 'response_time_ms' => $responseTimeMs,
                 'message'          => "Returned {$httpCode} in {$responseTimeMs} ms (threshold: {$warningThresholdMs} ms).",
                 'response_body' => $responseBody,
-                'value_exists' => $found_check_value_exists
+                'value_exists' => $found_check_value_exists,
+                'ssl_rem_days' => $ssl_days_rem
             ];
         }
 
@@ -335,7 +368,8 @@ class MonitoringEngine
             'response_time_ms' => $responseTimeMs,
             'message'          => "Success returned {$httpCode} in {$responseTimeMs} ms.",
             'response_body' => $responseBody,
-            'value_exists' => $found_check_value_exists
+            'value_exists' => $found_check_value_exists,
+            'ssl_rem_days' => $ssl_days_rem
         ];
     }
 
@@ -440,10 +474,4 @@ class MonitoringEngine
             return false;
         }
     }
-
-
-
-
-
-
 }

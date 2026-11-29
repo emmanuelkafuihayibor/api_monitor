@@ -13,6 +13,7 @@ class MonitoringHistory extends DatabaseService
     private $message;
     private $response_body;
     private $value_exists;
+    private $ssl_rem_days;
 
 
     public function __construct()
@@ -29,6 +30,11 @@ class MonitoringHistory extends DatabaseService
     public function setCheckedAt($checked_at)
     {
         $this->checked_at = $checked_at;
+    }
+
+    public function setSSLRemDays($ssl_rem_days)
+    {
+        $this->ssl_rem_days = $ssl_rem_days;
     }
 
     public function setHttpCode($http_code)
@@ -70,12 +76,13 @@ class MonitoringHistory extends DatabaseService
        unset($this->message);
        unset($this->response_body);
        unset($this->value_exists);
+       unset($this->ssl_rem_days);
     }
 
 
     public function save()
     {
-        $sql = "INSERT INTO $this->table (api_service_id, checked_at, http_code, response_time_ms, status, message, response_body, value_exists)VALUES(:api_service_id, :checked_at, :http_code, :response_time_ms, :status, :message, :response_body, :value_exists)";
+        $sql = "INSERT INTO $this->table (api_service_id, checked_at, http_code, response_time_ms, status, message, response_body, value_exists, ssl_rem_days)VALUES(:api_service_id, :checked_at, :http_code, :response_time_ms, :status, :message, :response_body, :value_exists, :ssl_rem_days)";
         $data = [
             "api_service_id" => $this->api_service_id,
             "checked_at" => $this->checked_at,
@@ -84,7 +91,8 @@ class MonitoringHistory extends DatabaseService
             "status" => $this->status,
             "message" => $this->message,
             "response_body" => json_encode($this->response_body),
-            "value_exists" => json_encode($this->value_exists)
+            "value_exists" => json_encode($this->value_exists),
+            "ssl_rem_days" => $this->ssl_rem_days
         ];
 
         if ($this->query_engine($sql, $data)) {

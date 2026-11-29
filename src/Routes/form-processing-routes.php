@@ -242,3 +242,28 @@ $router->post('/process/clear-cron-log', function () {
 
     $controller->clearAllCronLog();
 });
+
+
+
+$router->post('/process/dashboard/duration', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/RealMonitoringHistoryController.php';
+
+    $controller = new RealMonitoringHistoryController();
+
+    $controller->setLoadRange();
+});
+
+
+$router->post('/process/dashboard/availability-duration', function () {
+
+    AuthMiddleware::checkLogin();
+
+    require_once __DIR__ . '/../Controllers/RealMonitoringHistoryController.php';
+
+    $controller = new RealMonitoringHistoryController();
+
+    $controller->setAvailabilityLoadRange();
+});

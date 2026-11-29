@@ -52,6 +52,7 @@ class ApiServiceController extends ApiService
            $availability = $real_monitoring_history_controller->availability($api_service['id']);
            $hour = $real_monitoring_history_controller->availability($api_service['id'], "-1 days");
            $availability = "(7Days {$availability} | 24H {$hour})";
+           $ssl_rem_days = $real_monitoring_history_controller->lastSSLData($api_service['id']);
 
         //    populate dashboard cards
      
@@ -87,6 +88,7 @@ class ApiServiceController extends ApiService
                 "average_response_time" => ($mon_history == "UNKNOWN" ? "NA" : $average_response_time),
                 "availability_percentage" => ($mon_history == "UNKNOWN" ? "NA" : $availability),
                 "recent_result" => ($mon_history == "UNKNOWN" ? "NA" : $mon_history['message']),
+                "ssl_rem_days" => $ssl_rem_days,
             ];
         }
 

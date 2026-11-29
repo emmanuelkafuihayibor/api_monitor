@@ -26,6 +26,7 @@ public function addHistory($history_record){
             $this->setResponseBody($history_record['response_body']);
             $this->setValueExists($history_record['value_exists']);
             $this->setCheckedAt(date('Y-m-d H:i:s'));
+            $this->setSSLRemDays($history_record['ssl_rem_days']);
 
             if($this->save()){
                 $this->unsetAll();

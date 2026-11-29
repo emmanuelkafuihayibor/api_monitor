@@ -102,6 +102,8 @@
                 <li class="nav-item">
                     <a class="nav-link <?= $currentPath === '/' ? 'active' : '' ?>" aria-current="page" href="/">Dashboard</a>
                 </li>
+                
+
                 <li class="nav-item">
                     <a class="nav-link <?= $currentPath === '/monitoring-history' ? 'active' : '' ?>" href="/monitoring-history">History</a>
                 </li>
