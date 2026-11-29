@@ -1,5 +1,4 @@
-# CTSI_spain_internship_api_monitor
-
+# Api Monitor
 
 ## About the Project.
 API Monitor is web application that monitors the availability and
